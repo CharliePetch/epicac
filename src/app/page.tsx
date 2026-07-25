@@ -130,13 +130,13 @@ export default function Workbench() {
         >
           Clear
         </ToolbarBtn>
-        {importError && <span className="text-[#f0908f] ml-2">{importError}</span>}
+        {importError && <span className="text-[var(--err-text)] ml-2">{importError}</span>}
         {tour && !tourOpen && (
           <button
             type="button"
             onClick={openTour}
-            className="px-2.5 py-1 rounded-md border text-[var(--series-1)] hover:bg-surface-2"
-            style={{ borderColor: "var(--series-1)" }}
+            className="px-2.5 py-1 rounded-md border text-accent hover:bg-[var(--accent-soft)]"
+            style={{ borderColor: "var(--accent)" }}
           >
             ⓘ Guide
           </button>
@@ -160,7 +160,7 @@ export default function Workbench() {
                 onClick={() => setTab(t.id)}
                 className={`px-4 py-2 text-sm border-b-2 -mb-px transition-colors ${
                   tab === t.id
-                    ? "border-[var(--series-1)] text-ink font-medium"
+                    ? "border-[var(--accent)] text-ink font-medium"
                     : "border-transparent text-muted hover:text-ink-2"
                 }`}
               >

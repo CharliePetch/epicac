@@ -42,7 +42,7 @@ export default function FaqToc({ groups }: { groups: TocGroup[] }) {
                   href={`#${item.id}`}
                   className={`block py-1 pl-3 border-l transition-colors ${
                     active === item.id
-                      ? "border-[var(--series-1)] text-ink"
+                      ? "border-[var(--accent)] text-ink"
                       : "border-hair text-muted hover:text-ink-2 hover:border-baseline"
                   }`}
                 >

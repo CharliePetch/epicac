@@ -394,15 +394,15 @@ export default function Grid() {
       {/* role legend */}
       <div className="flex items-center gap-4 px-3 py-1 border-t border-hair bg-surface text-[11px] text-muted shrink-0">
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[3px]" style={{ background: "rgba(12,163,12,0.6)" }} />
+          <span className="size-2.5 rounded-[3px]" style={{ background: "var(--role-obj-line)" }} />
           objective
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[3px]" style={{ background: "rgba(57,135,229,0.5)" }} />
+          <span className="size-2.5 rounded-[3px]" style={{ background: "var(--accent)" }} />
           variables
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-[3px]" style={{ background: "rgba(213,81,129,0.5)" }} />
+          <span className="size-2.5 rounded-[3px]" style={{ background: "var(--series-3)" }} />
           constraints
         </span>
         <span className="ml-auto">
@@ -465,10 +465,10 @@ const GridRow = React.memo(function GridRow({
         const isEditing = col === editingCol;
 
         let bg = "";
-        if (isVar) bg = "rgba(57,135,229,0.13)";
-        if (isObj) bg = "rgba(12,163,12,0.15)";
-        else if (isCon && !isVar) bg = "rgba(213,81,129,0.10)";
-        if (inSel && !isActive) bg = "rgba(57,135,229,0.22)";
+        if (isVar) bg = "var(--role-var-bg)";
+        if (isObj) bg = "var(--role-obj-bg)";
+        else if (isCon && !isVar) bg = "var(--role-con-bg)";
+        if (inSel && !isActive) bg = "var(--sel-bg)";
 
         return (
           <td
@@ -483,9 +483,9 @@ const GridRow = React.memo(function GridRow({
               height: CELL_H,
               background: bg || undefined,
               boxShadow: isActive
-                ? "inset 0 0 0 2px var(--series-1)"
+                ? "inset 0 0 0 2px var(--accent)"
                 : isObj
-                  ? "inset 0 0 0 1px rgba(12,163,12,0.6)"
+                  ? "inset 0 0 0 1px var(--role-obj-line)"
                   : undefined,
               cursor: "cell",
               padding: isEditing ? 0 : undefined,
@@ -502,7 +502,7 @@ const GridRow = React.memo(function GridRow({
               <input
                 ref={api.editRef}
                 className="w-full h-full bg-surface-2 px-1.5 font-mono text-[12.5px] outline-none border-0"
-                style={{ boxShadow: "inset 0 0 0 2px var(--series-1)" }}
+                style={{ boxShadow: "inset 0 0 0 2px var(--accent)" }}
                 value={editingValue}
                 onChange={(e) => api.onEditChange(addr, e.target.value)}
                 onKeyDown={api.onEditKeyDown}
@@ -527,7 +527,7 @@ function FunctionsPopover() {
         onClick={() => setOpen(!open)}
         className={`text-[11px] px-2 py-0.5 rounded border ${
           open
-            ? "border-[var(--series-1)] text-ink"
+            ? "border-[var(--accent)] text-ink"
             : "border-hair text-ink-2 hover:text-ink hover:border-baseline"
         }`}
         title="Excel functions the solver engines support"
@@ -557,7 +557,7 @@ function FunctionsPopover() {
             <tbody>
               {SOLVER_FUNCTIONS.map((f) => (
                 <tr key={f.name} className="border-t border-hair">
-                  <td className="py-1 pr-2 font-mono text-[var(--series-1)] whitespace-nowrap align-top">
+                  <td className="py-1 pr-2 font-mono text-accent whitespace-nowrap align-top">
                     {f.sig}
                   </td>
                   <td className="py-1 text-ink-2">{f.desc}</td>

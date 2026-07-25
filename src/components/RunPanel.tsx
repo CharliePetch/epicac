@@ -6,7 +6,7 @@
 import React, { useMemo } from "react";
 import { useApp } from "@/lib/store";
 import { GaGenEvent, GrgIterEvent, LpLogEvent } from "@/lib/types";
-import { ChartCard, SERIES, TelemetryLineChart, fmt } from "./charts";
+import { ChartCard, TelemetryLineChart, fmt, useChartTheme } from "./charts";
 import { exportRunJson, exportSolutionCsv, exportTraceCsv } from "@/lib/exportRun";
 
 export default function RunPanel() {
@@ -18,6 +18,7 @@ export default function RunPanel() {
   const lastRunRecord = useApp((s) => s.lastRunRecord);
   const restoreOriginalValues = useApp((s) => s.restoreOriginalValues);
   const preRunValues = useApp((s) => s.preRunValues);
+  const SERIES = useChartTheme().series;
 
   const gaData = useMemo(
     () => liveEvents.filter((e): e is GaGenEvent => e.type === "gen"),
@@ -94,7 +95,7 @@ export default function RunPanel() {
       )}
 
       {runError && (
-        <div className="text-xs px-3 py-2 rounded-md border border-[rgba(208,59,59,0.4)] text-[#f0908f] bg-[rgba(208,59,59,0.08)]">
+        <div className="text-xs px-3 py-2 rounded-md border border-[var(--err-border)] text-[var(--err-text)] bg-[var(--err-bg)]">
           {runError}
         </div>
       )}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 import {
   AUTHOR,
@@ -101,14 +102,24 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* Pre-paint theme: apply persisted choice before first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{var t=localStorage.theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})()',
+          }}
+        />
+      </head>
       <body className="h-screen flex flex-col overflow-hidden">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <header className="flex items-center gap-6 px-5 h-12 shrink-0 border-b border-hair bg-surface">
+        <header className="flex items-center gap-6 px-5 h-12 shrink-0 border-b border-hair bg-[var(--page)]/80 backdrop-blur">
           <Link
             href="/"
             className="flex items-center gap-2.5 shrink-0"
@@ -117,7 +128,7 @@ export default function RootLayout({
             <span
               aria-hidden
               className="inline-block size-2.5 rounded-full"
-              style={{ background: "var(--series-1)" }}
+              style={{ background: "var(--accent)" }}
             />
             <span className="font-mono font-bold tracking-[0.18em] text-[15px]">EPICAC</span>
             <span className="text-muted text-[11px] font-normal hidden lg:inline border-l border-hair pl-2.5">
@@ -129,14 +140,17 @@ export default function RootLayout({
               <Link
                 key={n.href}
                 href={n.href}
-                className="px-3 py-1.5 rounded-md text-ink-2 hover:text-ink hover:bg-surface-2 transition-colors"
+                className="px-3 py-1.5 rounded-md text-muted hover:text-ink transition-colors"
               >
                 {n.label}
               </Link>
             ))}
           </nav>
-          <div className="ml-auto text-xs text-muted hidden sm:block">
-            Free online solver — LP · MIP · GRG · Evolutionary, all in-browser
+          <div className="ml-auto flex items-center gap-4">
+            <span className="text-xs text-muted hidden md:inline">
+              Free online solver — LP · MIP · GRG · Evolutionary, all in-browser
+            </span>
+            <ThemeToggle />
           </div>
         </header>
         <main className="flex-1 min-h-0 flex flex-col">{children}</main>

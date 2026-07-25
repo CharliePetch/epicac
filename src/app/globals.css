@@ -1,16 +1,135 @@
 @import "tailwindcss";
 
-/* Dark-first design tokens (validated dataviz palette, dark mode). */
+/*
+ * Design tokens — calm, minimal, typographic. One teal accent does all the
+ * pointing. Light mode is the default; dark values apply via OS preference
+ * (unless the user chose light) or an explicit data-theme="dark".
+ *
+ * Legacy token names (--page/--surface/--ink/--grid-hair/…) are kept as the
+ * component-facing API and remapped here, so the whole app retokens at once.
+ * Chart SERIES colors are data colors (validated palette), not chrome — they
+ * change per mode but are not the accent.
+ */
+
 :root {
-  --page: #0d0d0d;
-  --surface: #1a1a19;
-  --surface-2: #222221;
-  --ink: #ffffff;
-  --ink-2: #c3c2b7;
-  --muted: #898781;
-  --grid-hair: #2c2c2a;
-  --baseline: #383835;
+  color-scheme: light;
+
+  --background: #fdfdfc;
+  --foreground: #1a1a1a;
+  --muted-c: #6b7075;
+  --accent: #0f766e;
+  --accent-soft: #0f766e14;
+  --border-c: #e7e5e0;
+  --card: #ffffff;
+
+  /* derived chrome */
+  --page: var(--background);
+  --surface: var(--card);
+  --surface-2: #f4f4f1;
+  --ink: var(--foreground);
+  --ink-2: #44494c;
+  --muted: var(--muted-c);
+  --grid-hair: var(--border-c);
+  --baseline: #d3d0c9;
+  --ring: rgba(26, 26, 26, 0.08);
+  --overlay: rgba(253, 253, 252, 0.9);
+  --selection: rgba(15, 118, 110, 0.22);
+
+  /* data colors — categorical series (validated palette, light steps) */
+  --series-1: #2a78d6;
+  --series-2: #008300;
+  --series-3: #e87ba4;
+  --series-4: #eda100;
+  --series-5: #1baf7a;
+  --series-6: #eb6834;
+
+  /* status (fixed roles, never themed as accent) */
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+
+  --err-bg: rgba(208, 59, 59, 0.06);
+  --err-border: rgba(208, 59, 59, 0.35);
+  --err-text: #a83232;
+  --warn-bg: rgba(250, 178, 25, 0.08);
+  --warn-border: rgba(250, 178, 25, 0.45);
+  --warn-text: #8a6100;
+
+  /* grid model-role tints (semantic, per-mode) */
+  --sel-bg: rgba(15, 118, 110, 0.14);
+  --role-var-bg: rgba(15, 118, 110, 0.1);
+  --role-obj-bg: rgba(12, 163, 12, 0.12);
+  --role-obj-line: rgba(12, 163, 12, 0.55);
+  --role-con-bg: rgba(232, 123, 164, 0.14);
+
+  /* chart chrome */
+  --chart-grid: #e1e0d9;
+  --chart-axis: #898781;
+  --chart-baseline: #c3c2b7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --background: #0e1111;
+    --foreground: #e8eae9;
+    --muted-c: #9aa3a1;
+    --accent: #2dd4bf;
+    --accent-soft: #2dd4bf1a;
+    --border-c: #242928;
+    --card: #161a1a;
+
+    --surface-2: #1d2221;
+    --ink-2: #c2c8c6;
+    --baseline: #313736;
+    --ring: rgba(255, 255, 255, 0.1);
+    --overlay: rgba(14, 17, 17, 0.88);
+    --selection: rgba(45, 212, 191, 0.28);
+
+    --series-1: #3987e5;
+    --series-2: #008300;
+    --series-3: #d55181;
+    --series-4: #c98500;
+    --series-5: #199e70;
+    --series-6: #d95926;
+
+    --err-bg: rgba(208, 59, 59, 0.08);
+    --err-border: rgba(208, 59, 59, 0.4);
+    --err-text: #f0908f;
+    --warn-bg: rgba(250, 178, 25, 0.06);
+    --warn-border: rgba(250, 178, 25, 0.35);
+    --warn-text: #f5c86a;
+
+    --sel-bg: rgba(45, 212, 191, 0.18);
+    --role-var-bg: rgba(45, 212, 191, 0.12);
+    --role-obj-bg: rgba(12, 163, 12, 0.15);
+    --role-obj-line: rgba(12, 163, 12, 0.6);
+    --role-con-bg: rgba(213, 81, 129, 0.12);
+
+    --chart-grid: #242928;
+    --chart-axis: #8f9894;
+    --chart-baseline: #313736;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #0e1111;
+  --foreground: #e8eae9;
+  --muted-c: #9aa3a1;
+  --accent: #2dd4bf;
+  --accent-soft: #2dd4bf1a;
+  --border-c: #242928;
+  --card: #161a1a;
+
+  --surface-2: #1d2221;
+  --ink-2: #c2c8c6;
+  --baseline: #313736;
   --ring: rgba(255, 255, 255, 0.1);
+  --overlay: rgba(14, 17, 17, 0.88);
+  --selection: rgba(45, 212, 191, 0.28);
 
   --series-1: #3987e5;
   --series-2: #008300;
@@ -19,11 +138,22 @@
   --series-5: #199e70;
   --series-6: #d95926;
 
-  --good: #0ca30c;
-  --warning: #fab219;
-  --critical: #d03b3b;
+  --err-bg: rgba(208, 59, 59, 0.08);
+  --err-border: rgba(208, 59, 59, 0.4);
+  --err-text: #f0908f;
+  --warn-bg: rgba(250, 178, 25, 0.06);
+  --warn-border: rgba(250, 178, 25, 0.35);
+  --warn-text: #f5c86a;
 
-  --accent: var(--series-1);
+  --sel-bg: rgba(45, 212, 191, 0.18);
+  --role-var-bg: rgba(45, 212, 191, 0.12);
+  --role-obj-bg: rgba(12, 163, 12, 0.15);
+  --role-obj-line: rgba(12, 163, 12, 0.6);
+  --role-con-bg: rgba(213, 81, 129, 0.12);
+
+  --chart-grid: #242928;
+  --chart-axis: #8f9894;
+  --chart-baseline: #313736;
 }
 
 @theme inline {
@@ -36,7 +166,7 @@
   --color-hair: var(--grid-hair);
   --color-baseline: var(--baseline);
   --color-ring-hair: var(--ring);
-  --color-accent: var(--series-1);
+  --color-accent: var(--accent);
   --color-s1: var(--series-1);
   --color-s2: var(--series-2);
   --color-s3: var(--series-3);
@@ -51,17 +181,18 @@
 }
 
 html {
-  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(57, 135, 229, 0.35);
+  background: var(--selection);
 }
 
 /* Hairline scrollbars */

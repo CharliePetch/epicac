@@ -8,7 +8,7 @@ import { useApp } from "@/lib/store";
 import { EngineType, Relation } from "@/lib/types";
 
 const inputCls =
-  "bg-surface-2 border border-hair rounded-md px-2 py-1 text-sm font-mono outline-none focus:border-[var(--series-1)] text-ink w-full";
+  "bg-surface-2 border border-hair rounded-md px-2 py-1 text-sm font-mono outline-none focus:border-[var(--accent)] text-ink w-full";
 const labelCls = "text-[11px] uppercase tracking-wide text-muted font-medium";
 
 const engines: { id: EngineType; name: string; blurb: string }[] = [
@@ -180,7 +180,7 @@ export default function ModelPanel() {
               onClick={() => updateConfig({ engine: e.id })}
               className={`text-left px-3 py-2 rounded-md border transition-colors ${
                 config.engine === e.id
-                  ? "border-[var(--series-1)] bg-surface-2"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
                   : "border-hair bg-surface hover:border-baseline"
               }`}
             >
@@ -236,8 +236,8 @@ export default function ModelPanel() {
               key={i}
               className={`text-xs px-2.5 py-1.5 rounded-md border ${
                 l.level === "error"
-                  ? "border-[rgba(208,59,59,0.4)] text-[#f0908f] bg-[rgba(208,59,59,0.08)]"
-                  : "border-[rgba(250,178,25,0.35)] text-[#f5c86a] bg-[rgba(250,178,25,0.06)]"
+                  ? "border-[var(--err-border)] text-[var(--err-text)] bg-[var(--err-bg)]"
+                  : "border-[var(--warn-border)] text-[var(--warn-text)] bg-[var(--warn-bg)]"
               }`}
             >
               {l.level === "error" ? "✕ " : "⚠ "}
@@ -253,7 +253,7 @@ export default function ModelPanel() {
           <button
             type="button"
             onClick={cancelRun}
-            className="w-full py-2.5 rounded-md font-semibold border border-[rgba(208,59,59,0.5)] text-[#f0908f] hover:bg-[rgba(208,59,59,0.1)]"
+            className="w-full py-2.5 rounded-md font-semibold border border-[var(--err-border)] text-[var(--err-text)] hover:bg-[var(--err-bg)]"
           >
             Stop solving
           </button>
@@ -262,8 +262,8 @@ export default function ModelPanel() {
             type="button"
             onClick={() => void startRun()}
             disabled={hasErrors}
-            className="w-full py-2.5 rounded-md font-semibold text-white disabled:opacity-40"
-            style={{ background: "var(--series-1)" }}
+            className="w-full py-2.5 rounded-md font-semibold disabled:opacity-40"
+            style={{ background: "var(--accent)", color: "var(--background)" }}
           >
             Solve
           </button>

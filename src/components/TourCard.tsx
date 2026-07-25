@@ -24,7 +24,7 @@ export default function TourCard() {
         <div className="flex items-center gap-2">
           <span
             className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
-            style={{ background: "rgba(57,135,229,0.18)", color: "var(--series-1)" }}
+            style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
           >
             Guide
           </span>
@@ -66,7 +66,7 @@ export default function TourCard() {
               key={i}
               className="size-1.5 rounded-full"
               style={{
-                background: i === step ? "var(--series-1)" : "var(--baseline)",
+                background: i === step ? "var(--accent)" : "var(--baseline)",
               }}
             />
           ))}
@@ -75,8 +75,8 @@ export default function TourCard() {
           <button
             type="button"
             onClick={closeTour}
-            className="text-xs px-3 py-1.5 rounded-md font-medium text-white"
-            style={{ background: "var(--series-1)" }}
+            className="text-xs px-3 py-1.5 rounded-md font-medium"
+            style={{ background: "var(--accent)", color: "var(--background)" }}
           >
             Done — let&apos;s solve
           </button>
@@ -84,8 +84,8 @@ export default function TourCard() {
           <button
             type="button"
             onClick={() => setTourStep(step + 1)}
-            className="text-xs px-3 py-1.5 rounded-md font-medium text-white"
-            style={{ background: "var(--series-1)" }}
+            className="text-xs px-3 py-1.5 rounded-md font-medium"
+            style={{ background: "var(--accent)", color: "var(--background)" }}
           >
             Next
           </button>

@@ -34,7 +34,7 @@ export default function TemplatesPage() {
         <p className="text-sm text-muted mt-1 mb-6 max-w-2xl">
           Ready-to-solve models, pre-wired with objective, variables, and constraints. Open one
           and hit Solve — or download the .xlsx to see exactly how to structure your own files
-          (the <a href="/faq" className="text-[var(--series-1)] underline">FAQ</a> walks through
+          (the <a href="/faq" className="text-accent underline">FAQ</a> walks through
           the conventions).
         </p>
         <div className="grid sm:grid-cols-2 gap-4">
@@ -62,8 +62,8 @@ export default function TemplatesPage() {
                     startTour(t.tour);
                     router.push("/");
                   }}
-                  className="text-xs px-3 py-1.5 rounded-md font-medium text-white"
-                  style={{ background: "var(--series-1)" }}
+                  className="text-xs px-3 py-1.5 rounded-md font-medium"
+                  style={{ background: "var(--accent)", color: "var(--background)" }}
                 >
                   Open with guide
                 </button>

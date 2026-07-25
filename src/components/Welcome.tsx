@@ -28,13 +28,13 @@ export default function Welcome({ onDismiss }: { onDismiss: () => void }) {
   const router = useRouter();
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-[rgba(13,13,13,0.88)] backdrop-blur-sm">
+    <div className="absolute inset-0 z-50 flex items-center justify-center backdrop-blur-sm" style={{ background: "var(--overlay)" }}>
       <div className="max-w-xl mx-4 rounded-2xl border border-hair bg-surface shadow-2xl p-8">
         <div className="flex items-center gap-3">
           <span
             aria-hidden
             className="inline-block size-3 rounded-full"
-            style={{ background: "var(--series-1)" }}
+            style={{ background: "var(--accent)" }}
           />
           <h1 className="font-mono font-bold tracking-[0.16em] text-2xl text-ink">EPICAC</h1>
         </div>
@@ -54,8 +54,8 @@ export default function Welcome({ onDismiss }: { onDismiss: () => void }) {
               markWelcomed();
               router.push("/templates");
             }}
-            className="flex-1 py-3 rounded-lg font-semibold text-white text-sm"
-            style={{ background: "var(--series-1)" }}
+            className="flex-1 py-3 rounded-lg font-semibold text-sm"
+            style={{ background: "var(--accent)", color: "var(--background)" }}
           >
             See examples
             <span className="block text-[11px] font-normal opacity-80 mt-0.5">

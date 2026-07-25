@@ -16,7 +16,7 @@ import {
 } from "recharts";
 import { deleteRun, listRuns } from "@/lib/db";
 import { GaGenEvent, GrgIterEvent, RunRecord } from "@/lib/types";
-import { SERIES, fmt } from "@/components/charts";
+import { fmt, useChartTheme } from "@/components/charts";
 import InsightsPanel from "@/components/InsightsPanel";
 import { exportRunJson, exportTraceCsv } from "@/lib/exportRun";
 import { useApp } from "@/lib/store";
@@ -28,6 +28,8 @@ export default function RunsPage() {
   const [inspecting, setInspecting] = useState<RunRecord | null>(null);
   const loadSheet = useApp((s) => s.loadSheet);
   const router = useRouter();
+  const chartT = useChartTheme();
+  const SERIES = chartT.series;
 
   const refresh = () => {
     void listRuns().then(setRuns);
@@ -69,7 +71,7 @@ export default function RunsPage() {
 
         {runs.length === 0 && (
           <div className="text-sm text-muted border border-hair rounded-lg p-8 text-center bg-surface">
-            No runs yet — <Link href="/" className="text-[var(--series-1)] underline">solve something</Link> first.
+            No runs yet — <Link href="/" className="text-accent underline">solve something</Link> first.
           </div>
         )}
 
@@ -91,20 +93,20 @@ export default function RunsPage() {
             <div style={{ height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart margin={{ top: 6, right: 12, bottom: 4, left: 0 }}>
-                  <CartesianGrid stroke="#2c2c2a" vertical={false} />
+                  <CartesianGrid stroke={chartT.grid} vertical={false} />
                   <XAxis
                     dataKey="t"
                     type="number"
                     domain={[0, "auto"]}
-                    stroke="#383835"
-                    tick={{ fill: "#898781", fontSize: 10 }}
+                    stroke={chartT.baseline}
+                    tick={{ fill: chartT.axis, fontSize: 10 }}
                     tickLine={false}
                     tickFormatter={(v: number) => `${(v / 1000).toFixed(1)}s`}
-                    label={{ value: "elapsed", position: "insideBottomRight", fill: "#898781", fontSize: 10, dy: 8 }}
+                    label={{ value: "elapsed", position: "insideBottomRight", fill: chartT.axis, fontSize: 10, dy: 8 }}
                   />
                   <YAxis
-                    stroke="#383835"
-                    tick={{ fill: "#898781", fontSize: 10 }}
+                    stroke={chartT.baseline}
+                    tick={{ fill: chartT.axis, fontSize: 10 }}
                     tickLine={false}
                     width={60}
                     domain={["auto", "auto"]}
@@ -112,10 +114,10 @@ export default function RunsPage() {
                   />
                   <Tooltip
                     isAnimationActive={false}
-                    cursor={{ stroke: "#898781", strokeWidth: 1, strokeDasharray: "3 3" }}
+                    cursor={{ stroke: chartT.cursor, strokeWidth: 1, strokeDasharray: "3 3" }}
                     contentStyle={{
-                      background: "#222221",
-                      border: "1px solid #2c2c2a",
+                      background: chartT.tooltipBg,
+                      border: `1px solid ${chartT.tooltipBorder}`,
                       borderRadius: 6,
                       fontSize: 11,
                     }}
@@ -251,7 +253,7 @@ function RowBtn({
       type="button"
       onClick={onClick}
       className={`ml-1 px-1.5 py-0.5 rounded border border-hair text-[11px] ${
-        danger ? "text-muted hover:text-[#f0908f] hover:border-[rgba(208,59,59,0.5)]" : "text-ink-2 hover:text-ink hover:border-baseline"
+        danger ? "text-muted hover:text-[var(--err-text)] hover:border-[var(--err-border)]" : "text-ink-2 hover:text-ink hover:border-baseline"
       }`}
     >
       {children}
@@ -260,6 +262,7 @@ function RowBtn({
 }
 
 function ConfigComparison({ runs }: { runs: RunRecord[] }) {
+  const SERIES = useChartTheme().series;
   const rows: { label: string; get: (r: RunRecord) => string }[] = [
     { label: "engine", get: (r) => r.engine.toUpperCase() },
     { label: "objective", get: (r) => `${r.model.direction} ${r.model.objectiveCell}` },

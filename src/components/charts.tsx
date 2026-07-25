@@ -15,10 +15,48 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useTheme } from "@/lib/theme";
 
-export const SERIES = ["#3987e5", "#008300", "#d55181", "#c98500", "#199e70", "#d95926"];
-const INK_MUTED = "#898781";
-const GRID = "#2c2c2a";
+// Recharts writes SVG presentation attributes, which can't resolve CSS
+// variables — so charts take concrete per-mode colors from this hook.
+// Series steps are the validated categorical palette for each surface.
+export interface ChartTheme {
+  series: string[];
+  grid: string;
+  axis: string;
+  baseline: string;
+  tooltipBg: string;
+  tooltipBorder: string;
+  cursor: string;
+  label: string;
+}
+
+const DARK: ChartTheme = {
+  series: ["#3987e5", "#008300", "#d55181", "#c98500", "#199e70", "#d95926"],
+  grid: "#242928",
+  axis: "#8f9894",
+  baseline: "#313736",
+  tooltipBg: "#1d2221",
+  tooltipBorder: "#242928",
+  cursor: "#9aa3a1",
+  label: "#c2c8c6",
+};
+
+const LIGHT: ChartTheme = {
+  series: ["#2a78d6", "#008300", "#e87ba4", "#eda100", "#1baf7a", "#eb6834"],
+  grid: "#e1e0d9",
+  axis: "#898781",
+  baseline: "#c3c2b7",
+  tooltipBg: "#ffffff",
+  tooltipBorder: "#e7e5e0",
+  cursor: "#6b7075",
+  label: "#44494c",
+};
+
+export function useChartTheme(): ChartTheme {
+  const resolved = useTheme((s) => s.resolved);
+  return resolved === "dark" ? DARK : LIGHT;
+}
 
 export function ChartCard({
   title,
@@ -86,11 +124,11 @@ export function fmt(v: number): string {
   return v.toPrecision(6).replace(/\.?0+$/, "");
 }
 
-const axisProps = {
-  stroke: "#383835",
-  tick: { fill: INK_MUTED, fontSize: 10 },
+const axisProps = (t: ChartTheme) => ({
+  stroke: t.baseline,
+  tick: { fill: t.axis, fontSize: 10 },
   tickLine: false as const,
-};
+});
 
 export function TelemetryLineChart({
   data,
@@ -105,13 +143,14 @@ export function TelemetryLineChart({
   xLabel: string;
   logY?: boolean;
 }) {
+  const t = useChartTheme();
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid stroke={GRID} strokeWidth={1} vertical={false} />
-        <XAxis dataKey={xKey} {...axisProps} minTickGap={40} />
+        <CartesianGrid stroke={t.grid} strokeWidth={1} vertical={false} />
+        <XAxis dataKey={xKey} {...axisProps(t)} minTickGap={40} />
         <YAxis
-          {...axisProps}
+          {...axisProps(t)}
           width={54}
           scale={logY ? "log" : "auto"}
           domain={logY ? ["auto", "auto"] : undefined}
@@ -120,7 +159,7 @@ export function TelemetryLineChart({
         />
         <Tooltip
           content={<ChartTooltip xLabel={xLabel} />}
-          cursor={{ stroke: INK_MUTED, strokeWidth: 1, strokeDasharray: "3 3" }}
+          cursor={{ stroke: t.cursor, strokeWidth: 1, strokeDasharray: "3 3" }}
           isAnimationActive={false}
         />
         {series.map((s) => (
@@ -149,21 +188,22 @@ export function HistogramChart({
   color?: string;
   xLabel?: string;
 }) {
+  const t = useChartTheme();
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
-        <CartesianGrid stroke={GRID} strokeWidth={1} vertical={false} />
-        <XAxis dataKey="bin" {...axisProps} interval="preserveStartEnd" minTickGap={30} />
-        <YAxis {...axisProps} width={40} allowDecimals={false} tickFormatter={(v: number) => compact(v)} />
+        <CartesianGrid stroke={t.grid} strokeWidth={1} vertical={false} />
+        <XAxis dataKey="bin" {...axisProps(t)} interval="preserveStartEnd" minTickGap={30} />
+        <YAxis {...axisProps(t)} width={40} allowDecimals={false} tickFormatter={(v: number) => compact(v)} />
         <Tooltip
           content={<ChartTooltip xLabel={xLabel ?? "bin"} />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "rgba(127,127,127,0.06)" }}
           isAnimationActive={false}
         />
         <Bar
           dataKey="count"
           name="count"
-          fill={color ?? SERIES[0]}
+          fill={color ?? t.series[0]}
           radius={[4, 4, 0, 0]}
           isAnimationActive={false}
         />
@@ -179,6 +219,7 @@ export function FrequencyBarChart({
   data: { name: string; freq: number }[];
   color?: string;
 }) {
+  const t = useChartTheme();
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart
@@ -187,23 +228,23 @@ export function FrequencyBarChart({
         margin={{ top: 4, right: 36, bottom: 0, left: 8 }}
         barCategoryGap={2}
       >
-        <CartesianGrid stroke={GRID} strokeWidth={1} horizontal={false} />
-        <XAxis type="number" domain={[0, 1]} {...axisProps} tickFormatter={(v: number) => `${Math.round(v * 100)}%`} />
-        <YAxis type="category" dataKey="name" {...axisProps} width={52} />
+        <CartesianGrid stroke={t.grid} strokeWidth={1} horizontal={false} />
+        <XAxis type="number" domain={[0, 1]} {...axisProps(t)} tickFormatter={(v: number) => `${Math.round(v * 100)}%`} />
+        <YAxis type="category" dataKey="name" {...axisProps(t)} width={52} />
         <Tooltip
           content={<ChartTooltip xLabel="cell" />}
-          cursor={{ fill: "rgba(255,255,255,0.04)" }}
+          cursor={{ fill: "rgba(127,127,127,0.06)" }}
           isAnimationActive={false}
         />
         <Bar
           dataKey="freq"
           name="in top solutions"
-          fill={color ?? SERIES[0]}
+          fill={color ?? t.series[0]}
           radius={[0, 4, 4, 0]}
           isAnimationActive={false}
           label={{
             position: "right",
-            fill: "#c3c2b7",
+            fill: t.label,
             fontSize: 10,
             formatter: (v: React.ReactNode) => `${Math.round(Number(v) * 100)}%`,
           }}

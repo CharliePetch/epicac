@@ -7,7 +7,7 @@
 import React, { useMemo, useState } from "react";
 import { useApp } from "@/lib/store";
 import { PopMember, RunRecord } from "@/lib/types";
-import { ChartCard, FrequencyBarChart, HistogramChart, SERIES, fmt } from "./charts";
+import { ChartCard, FrequencyBarChart, HistogramChart, fmt, useChartTheme } from "./charts";
 
 export default function InsightsPanel({ runOverride }: { runOverride?: RunRecord }) {
   const lastRunRecord = useApp((s) => s.lastRunRecord);
@@ -154,7 +154,7 @@ function Insights({ run }: { run: RunRecord }) {
             </select>
           </div>
           <div style={{ height: 150 }}>
-            <HistogramChart data={hist} color={SERIES[0]} xLabel="value ≈" />
+            <HistogramChart data={hist} xLabel="value ≈" />
           </div>
         </div>
       )}

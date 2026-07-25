@@ -153,7 +153,7 @@ function Section({
         <a
           href={`#${id}`}
           aria-label={`Link to “${title}”`}
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-muted hover:text-[var(--series-1)] text-sm font-normal"
+          className="opacity-0 group-hover:opacity-100 transition-opacity text-muted hover:text-accent text-sm font-normal"
         >
           #
         </a>
@@ -242,7 +242,7 @@ export default function FaqPage() {
                     <>
                       Import an <Code>.xlsx</Code>/<Code>.csv</Code>, paste from Excel/Sheets, or
                       open a{" "}
-                      <Link href="/templates" className="underline text-[var(--series-1)]">
+                      <Link href="/templates" className="underline text-accent">
                         guided template
                       </Link>
                       .
@@ -272,8 +272,8 @@ export default function FaqPage() {
               ].map((s) => (
                 <div key={s.n} className="flex gap-3">
                   <span
-                    className="size-6 shrink-0 rounded-full flex items-center justify-center text-[12px] font-bold text-white"
-                    style={{ background: "var(--series-1)" }}
+                    className="size-6 shrink-0 rounded-full flex items-center justify-center text-[12px] font-bold"
+                    style={{ background: "var(--accent)", color: "var(--background)" }}
                   >
                     {s.n}
                   </span>
@@ -359,7 +359,7 @@ export default function FaqPage() {
             </ul>
             <p>
               The fastest way to learn the shape:{" "}
-              <Link href="/templates" className="text-[var(--series-1)] underline">
+              <Link href="/templates" className="text-accent underline">
                 download a template .xlsx
               </Link>{" "}
               and swap in your data. Formulas are imported, so a workbook that solves in Excel
@@ -377,7 +377,7 @@ export default function FaqPage() {
             </p>
             <p className="text-xs text-muted">Operators: {OPERATOR_DOC}.</p>
             <details className="rounded-lg border border-hair bg-surface-2 overflow-hidden">
-              <summary className="cursor-pointer select-none px-4 py-2.5 text-[13px] text-ink hover:bg-[rgba(255,255,255,0.03)]">
+              <summary className="cursor-pointer select-none px-4 py-2.5 text-[13px] text-ink hover:bg-[var(--accent-soft)]">
                 See all {SOLVER_FUNCTIONS.length} supported functions
                 <span className="text-muted"> — also behind the ƒx button in the workbench</span>
               </summary>
@@ -386,7 +386,7 @@ export default function FaqPage() {
                   <tbody>
                     {SOLVER_FUNCTIONS.map((f) => (
                       <tr key={f.name} className="border-t border-hair">
-                        <td className="py-1 pr-3 font-mono text-[var(--series-1)] whitespace-nowrap align-top">
+                        <td className="py-1 pr-3 font-mono text-accent whitespace-nowrap align-top">
                           {f.sig}
                         </td>
                         <td className="py-1 text-ink-2">{f.desc}</td>

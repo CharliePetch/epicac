@@ -16,7 +16,7 @@ export default function OgImage() {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "flex-start",
-          background: "#0d0d0d",
+          background: "#0e1111",
           padding: "80px",
           fontFamily: "monospace",
         }}
@@ -27,7 +27,7 @@ export default function OgImage() {
               width: 28,
               height: 28,
               borderRadius: 999,
-              background: "#3987e5",
+              background: "#2dd4bf",
             }}
           />
           <div
@@ -41,7 +41,7 @@ export default function OgImage() {
             EPICAC
           </div>
         </div>
-        <div style={{ fontSize: 34, color: "#c3c2b7", marginTop: 28 }}>
+        <div style={{ fontSize: 34, color: "#c2c8c6", marginTop: 28 }}>
           Every Problem Is Constraints And Cells
         </div>
         <div style={{ fontSize: 26, color: "#898781", marginTop: 44 }}>
