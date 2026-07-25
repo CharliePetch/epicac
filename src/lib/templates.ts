@@ -1,7 +1,14 @@
 // Template gallery: ready-to-solve models. Each is a cell map + model config,
 // openable in the workbench or downloadable as .xlsx.
 
-import { CellMap, EngineType, ModelConfig, defaultModelConfig, defaultOptions } from "./types";
+import {
+  CellMap,
+  EngineType,
+  ModelConfig,
+  TourStep,
+  defaultModelConfig,
+  defaultOptions,
+} from "./types";
 
 export interface Template {
   id: string;
@@ -11,6 +18,7 @@ export interface Template {
   description: string;
   cells: CellMap;
   config: Partial<ModelConfig>;
+  tour: TourStep[];
 }
 
 const base = (over: Partial<ModelConfig>): Partial<ModelConfig> => ({
@@ -53,6 +61,31 @@ export const templates: Template[] = [
       engine: "lp",
       constraints: [con("F7:F9", "<=", "H7:H9"), con("B4:D4", "int")],
     }),
+    tour: [
+      {
+        title: "The situation",
+        body: "A furniture shop makes chairs, tables, and desks. Each product earns a different profit but consumes scarce wood, labor, and metal. The question: how many of each should you build to earn the most?",
+      },
+      {
+        title: "Decision variables — the cells the solver changes",
+        body: "These blue-tinted cells (B4:D4) are the units to make. They start at 0; the solver is only allowed to change these. Everything else follows from them via formulas.",
+        range: "B4:D4",
+      },
+      {
+        title: "The objective — one formula to maximize",
+        body: "G4 is =SUMPRODUCT(units, profit per unit) — total profit. The model is set to MAXIMIZE this cell. One cell, one number, one goal.",
+        range: "G4",
+      },
+      {
+        title: "Constraints — the reality check",
+        body: "Column F computes resource usage from your production plan; column H holds each capacity. The constraint F7:F9 ≤ H7:H9 pairs them row by row: wood used ≤ 400, labor ≤ 450, metal ≤ 120. An 'int' constraint keeps units whole.",
+        range: "F7:H9",
+      },
+      {
+        title: "Run it — and read the report",
+        body: "Hit Solve. Simplex LP proves the exact optimum in milliseconds. In the Results tab, look for constraints marked BINDING — those are your bottlenecks — and each shadow price tells you what one more unit of that resource would be worth. That's the insight Excel's Answer Report buries.",
+      },
+    ],
   },
   {
     id: "knapsack",
@@ -82,6 +115,30 @@ export const templates: Template[] = [
       engine: "ga",
       constraints: [con("D14", "<=", "G14"), con("B4:B11", "bin")],
     }),
+    tour: [
+      {
+        title: "The situation",
+        body: "Eight pieces of gear, one 15 kg pack. Every item has a value and a weight, and you can't take everything. This is the classic knapsack problem — the shape behind budgeting, cargo loading, and feature-prioritization decisions.",
+      },
+      {
+        title: "Binary decisions — take it or leave it",
+        body: "B4:B11 holds a 0/1 for each item. The 'bin' constraint makes these true yes/no switches — no half-tents allowed. Watch them flip when you solve.",
+        range: "B4:B11",
+      },
+      {
+        title: "Value up, weight capped",
+        body: "D13 sums the value of taken items (maximize it); D14 sums their weight and must stay ≤ the 15 kg limit in G14. Both use SUMPRODUCT against your 0/1 choices.",
+        range: "C13:G14",
+      },
+      {
+        title: "Why Evolutionary?",
+        body: "The genetic algorithm breeds a population of packings, keeps the fittest, and mutates its way to better ones. Watch the Results tab while it runs: 'best' climbs in jumps, and the diversity curve shows the population committing to a strategy.",
+      },
+      {
+        title: "The payoff — Insights",
+        body: "After solving, open the Insights tab. The inclusion-frequency chart shows which items appear in nearly ALL top packings (pack those first) and which are coin-flips. Then switch the engine to Simplex LP and re-solve — branch & bound proves the exact optimum for comparison.",
+      },
+    ],
   },
   {
     id: "portfolio",
@@ -108,6 +165,31 @@ export const templates: Template[] = [
       engine: "grg",
       constraints: [con("C10", ">=", "F10"), con("C11", "=", "F11"), con("B4:B7", "<=", "1")],
     }),
+    tour: [
+      {
+        title: "The situation",
+        body: "You're splitting money across four asset classes. Higher-return assets are more volatile, so the goal is the calmest portfolio that still earns at least 7.5% expected return. This is a miniature of Markowitz portfolio theory.",
+      },
+      {
+        title: "The weights — fractions of your money",
+        body: "B4:B7 are portfolio weights, starting at 25% each. They're continuous (any fraction works), bounded between 0 and 1 — this is what makes it a smooth, curved problem rather than a yes/no one.",
+        range: "B4:B7",
+      },
+      {
+        title: "A curved objective",
+        body: "Each E-column cell computes (weight × volatility)² — a squared, nonlinear risk contribution. C9 sums them into the risk proxy being minimized. Squares mean curvature, and curvature means the LP engine can't touch this; it's GRG territory.",
+        range: "E4:E7",
+      },
+      {
+        title: "Two hard constraints",
+        body: "Expected return C10 must reach the 7.5% floor, and the weights C11 must sum to exactly 1 (fully invested). Expect both to matter: risk-minimizing pulls toward bonds, and the return floor pulls back.",
+        range: "C10:F11",
+      },
+      {
+        title: "Watch the gradient die",
+        body: "Solve and open Results: the gradient-norm curve falling toward zero IS convergence — the surface flattening under the solver's feet. Then check the constraint report: the return floor shows as BINDING, meaning you're paying exactly as much risk as 7.5% demands and no more.",
+      },
+    ],
   },
   {
     id: "staffing",
@@ -135,6 +217,27 @@ export const templates: Template[] = [
       engine: "lp",
       constraints: [con("C4:C10", ">=", "D4:D10"), con("B4:B10", "int")],
     }),
+    tour: [
+      {
+        title: "The situation",
+        body: "A shop needs different staffing every day — busy Thursdays, quiet Sundays. Each hire works five consecutive days starting on some weekday. Hire as few people as possible while covering every day's demand.",
+      },
+      {
+        title: "The variables — who starts when",
+        body: "B4:B10 is the number of hires who START each weekday. A Monday starter works Mon–Fri; a Saturday starter works Sat–Wed. These are the only knobs, and 'int' keeps them whole people.",
+        range: "B4:B10",
+      },
+      {
+        title: "Coverage — the clever part",
+        body: "Each 'On duty' formula sums the five start-days whose shift covers that day. Monday's coverage = starters from Thursday through Monday. This rolling-window structure is why the answer is hard to guess by hand.",
+        range: "C4:D10",
+      },
+      {
+        title: "Minimize headcount",
+        body: "C12 is total staff — the sum of all starts — and it's being minimized subject to every day's coverage ≥ demand. Solve it: branch & bound explores the integer combinations and proves the minimum. Try raising Thursday's demand and re-solving to see the plan reshuffle.",
+        range: "C12",
+      },
+    ],
   },
   {
     id: "diet",
@@ -171,6 +274,26 @@ export const templates: Template[] = [
         con("B4:B9", "<=", "C16"),
       ],
     }),
+    tour: [
+      {
+        title: "The situation",
+        body: "The founding problem of linear programming: feed yourself as cheaply as possible while meeting nutrition requirements. Economist George Stigler attacked it by hand in 1945; the simplex method later proved his guess was within 24 cents a year.",
+      },
+      {
+        title: "Servings — the variables",
+        body: "B4:B9 is how many servings of each food to eat daily. Continuous values are fine (1.7 servings of rice is legal), capped at 4 servings each so the answer isn't 'eat only oats'.",
+        range: "B4:B9",
+      },
+      {
+        title: "Cost down, nutrition floors up",
+        body: "C11 totals daily cost — minimize it. C12–C14 compute calories, protein, and fat from your servings; constraints keep calories between 2000 and 2600, protein ≥ 55g, fat ≤ 70g.",
+        range: "C11:E14",
+      },
+      {
+        title: "The sensitivity report is the fun part",
+        body: "Solve, then look at which nutrition constraints are BINDING. Each binding one has a shadow price — literally 'one more gram of required protein costs this much'. That's the economics hiding inside your grocery list. Try tightening the fat cap and watch the menu (and cost) shift.",
+      },
+    ],
   },
   {
     id: "wavy",
@@ -195,5 +318,25 @@ export const templates: Template[] = [
       assumeNonNegative: false,
       constraints: [con("B3:B4", ">=", "-3"), con("B3:B4", "<=", "3")],
     }),
+    tour: [
+      {
+        title: "The situation",
+        body: "No business story here — this is a laboratory. The objective is a rippled two-variable surface with many local peaks and one global one. It exists to show you, viscerally, why choosing the right engine matters.",
+      },
+      {
+        title: "Two variables, one wavy height",
+        body: "x and y live in B3:B4, boxed between −3 and 3. B6 computes the 'height' at that point using sines, cosines, and a Gaussian bump — smooth everywhere, but full of hills.",
+        range: "B3:B4",
+      },
+      {
+        title: "Experiment 1 — the greedy climber",
+        body: "Switch the engine to GRG Nonlinear and set Multistart to 1 in engine options. Solve a few times from different starting values in B3:B4. GRG walks uphill and parks on whichever hill is nearest — a LOCAL optimum. The gradient chart flatlines; it's convinced it's done.",
+        range: "B6",
+      },
+      {
+        title: "Experiment 2 — the population",
+        body: "Now switch back to Evolutionary and solve. A whole population explores the box at once, so lucky explorers on the tallest hill pull everyone over. Watch the diversity curve collapse as the population agrees. Compare final objective values between the two experiments — that gap is the whole lesson.",
+      },
+    ],
   },
 ];

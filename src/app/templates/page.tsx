@@ -24,6 +24,7 @@ const engineColor: Record<string, string> = {
 
 export default function TemplatesPage() {
   const loadSheet = useApp((s) => s.loadSheet);
+  const startTour = useApp((s) => s.startTour);
   const router = useRouter();
 
   return (
@@ -58,12 +59,13 @@ export default function TemplatesPage() {
                   type="button"
                   onClick={() => {
                     loadSheet(t.cells, t.config);
+                    startTour(t.tour);
                     router.push("/");
                   }}
                   className="text-xs px-3 py-1.5 rounded-md font-medium text-white"
                   style={{ background: "var(--series-1)" }}
                 >
-                  Open in workbench
+                  Open with guide
                 </button>
                 <button
                   type="button"

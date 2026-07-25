@@ -7,6 +7,8 @@ import Grid from "@/components/Grid";
 import ModelPanel from "@/components/ModelPanel";
 import RunPanel from "@/components/RunPanel";
 import InsightsPanel from "@/components/InsightsPanel";
+import TourCard from "@/components/TourCard";
+import Welcome, { shouldShowWelcome } from "@/components/Welcome";
 import { useApp } from "@/lib/store";
 import { solverClient } from "@/lib/solverClient";
 import { exportSheetXlsx, exportSolverJson, importSpreadsheet } from "@/lib/importExport";
@@ -24,12 +26,19 @@ export default function Workbench() {
   const redo = useApp((s) => s.redo);
   const canUndo = useApp((s) => s.past.length > 0);
   const canRedo = useApp((s) => s.future.length > 0);
+  const tour = useApp((s) => s.tour);
+  const tourOpen = useApp((s) => s.tourOpen);
+  const openTour = useApp((s) => s.openTour);
   const fileRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [welcome, setWelcome] = useState(false);
   const prevPhase = useRef(runPhase);
 
   useEffect(() => {
     solverClient.prewarm();
+    if (shouldShowWelcome(Object.keys(useApp.getState().cells).length)) {
+      setWelcome(true);
+    }
   }, []);
 
   // Global undo/redo shortcuts (Cmd/Ctrl+Z, Shift+Z or Ctrl+Y) — skipped while
@@ -122,14 +131,25 @@ export default function Workbench() {
           Clear
         </ToolbarBtn>
         {importError && <span className="text-[#f0908f] ml-2">{importError}</span>}
+        {tour && !tourOpen && (
+          <button
+            type="button"
+            onClick={openTour}
+            className="px-2.5 py-1 rounded-md border text-[var(--series-1)] hover:bg-surface-2"
+            style={{ borderColor: "var(--series-1)" }}
+          >
+            ⓘ Guide
+          </button>
+        )}
         <span className="ml-auto text-muted hidden md:inline">
           Everything runs locally — your data never leaves the browser.
         </span>
       </div>
 
-      <div className="flex-1 min-h-0 flex">
-        <div className="flex-1 min-w-0 border-r border-hair">
+      <div className="flex-1 min-h-0 flex relative">
+        <div className="flex-1 min-w-0 border-r border-hair relative">
           <Grid />
+          <TourCard />
         </div>
         <div className="w-[430px] shrink-0 flex flex-col min-h-0 bg-page">
           <div className="flex border-b border-hair shrink-0">
@@ -160,6 +180,7 @@ export default function Workbench() {
             {tab === "insights" && <InsightsPanel />}
           </div>
         </div>
+        {welcome && <Welcome onDismiss={() => setWelcome(false)} />}
       </div>
     </div>
   );

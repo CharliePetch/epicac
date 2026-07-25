@@ -78,6 +78,15 @@ export const defaultModelConfig: ModelConfig = {
   options: { ...defaultOptions },
 };
 
+// ---------- Guided tours ----------
+
+export interface TourStep {
+  title: string;
+  body: string;
+  /** Cell range to highlight in the grid while this step is shown, e.g. "B4:D4" */
+  range?: string;
+}
+
 // ---------- Telemetry ----------
 
 export interface GaGenEvent {

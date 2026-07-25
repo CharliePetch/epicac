@@ -10,6 +10,7 @@ import {
   RunRecord,
   SolveResult,
   TelemetryEvent,
+  TourStep,
   defaultModelConfig,
 } from "./types";
 import { compileJob, dataHash, Lint } from "./compile";
@@ -32,6 +33,13 @@ interface AppState {
   lints: Lint[];
   past: Snapshot[];
   future: Snapshot[];
+
+  // Guided tour (attached to templates)
+  tour: TourStep[] | null;
+  tourOpen: boolean;
+  tourStep: number;
+  /** One-shot selection request the Grid consumes (e.g. tour highlighting) */
+  requestedSelection: string | null;
 
   runPhase: RunPhase;
   liveEvents: TelemetryEvent[];
@@ -61,6 +69,12 @@ interface AppState {
 
   undo: () => void;
   redo: () => void;
+
+  startTour: (steps: TourStep[]) => void;
+  setTourStep: (i: number) => void;
+  closeTour: () => void;
+  openTour: () => void;
+  consumeRequestedSelection: () => void;
 }
 
 let cid = 1;
@@ -93,6 +107,10 @@ export const useApp = create<AppState>((set, get) => {
   lints: [],
   past: [],
   future: [],
+  tour: null,
+  tourOpen: false,
+  tourStep: 0,
+  requestedSelection: null,
 
   runPhase: "idle",
   liveEvents: [],
@@ -136,6 +154,9 @@ export const useApp = create<AppState>((set, get) => {
       runError: null,
       preRunValues: null,
       selection: null,
+      tour: null,
+      tourOpen: false,
+      tourStep: 0,
     });
     get().refreshLints();
   },
@@ -151,6 +172,9 @@ export const useApp = create<AppState>((set, get) => {
       runError: null,
       preRunValues: null,
       lints: [],
+      tour: null,
+      tourOpen: false,
+      tourStep: 0,
     });
   },
 
@@ -327,5 +351,31 @@ export const useApp = create<AppState>((set, get) => {
     });
     get().refreshLints();
   },
+
+  startTour: (steps) => {
+    set({
+      tour: steps,
+      tourOpen: steps.length > 0,
+      tourStep: 0,
+      requestedSelection: steps[0]?.range ?? null,
+    });
+  },
+
+  setTourStep: (i) => {
+    const tour = get().tour;
+    if (!tour) return;
+    const step = Math.max(0, Math.min(tour.length - 1, i));
+    set({ tourStep: step, requestedSelection: tour[step].range ?? null });
+  },
+
+  closeTour: () => set({ tourOpen: false }),
+
+  openTour: () => {
+    const { tour, tourStep } = get();
+    if (!tour) return;
+    set({ tourOpen: true, requestedSelection: tour[tourStep]?.range ?? null });
+  },
+
+  consumeRequestedSelection: () => set({ requestedSelection: null }),
   };
 });

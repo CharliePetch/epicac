@@ -125,6 +125,31 @@ export default function Grid() {
     setEditing({ addr, value: initial !== undefined ? initial : raw });
   }, []);
 
+  // External selection requests (tour highlighting): apply and scroll to view.
+  const requestedSelection = useApp((s) => s.requestedSelection);
+  const consumeRequestedSelection = useApp((s) => s.consumeRequestedSelection);
+  useEffect(() => {
+    if (!requestedSelection) return;
+    const first = requestedSelection.split(",")[0].trim();
+    const [aRef, bRef] = first.split(":");
+    const a = parseRef(aRef);
+    const b = parseRef(bRef ?? aRef);
+    if (a && b) {
+      const ns = { a, b };
+      setSel(ns);
+      setSelection(selToString(ns));
+      // Scroll the anchor row into view.
+      const el = containerRef.current;
+      if (el) {
+        const targetY = 24 + (Math.min(a.row, b.row) - 1) * CELL_H;
+        if (targetY < el.scrollTop || targetY > el.scrollTop + el.clientHeight - 60) {
+          el.scrollTop = Math.max(0, targetY - el.clientHeight / 3);
+        }
+      }
+    }
+    consumeRequestedSelection();
+  }, [requestedSelection, consumeRequestedSelection, setSelection]);
+
   const editingAddr = editing?.addr;
   useEffect(() => {
     // Focus once per edit session, cursor at the end — so double-clicking a
