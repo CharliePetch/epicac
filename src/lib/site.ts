@@ -1,7 +1,7 @@
 // Site-wide identity constants — single source of truth for SEO/branding.
 // When a custom domain lands, update SITE_URL and redeploy.
 
-export const SITE_URL = "https://epicac-petch2.vercel.app";
+export const SITE_URL = "https://epicac.app";
 export const SITE_NAME = "EPICAC";
 export const SITE_TAGLINE = "Every Problem Is Constraints And Cells";
 
