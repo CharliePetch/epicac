@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { templates } from "@/lib/templates";
 import { useApp } from "@/lib/store";
 import { exportSheetXlsx } from "@/lib/importExport";
+import SiteFooter from "@/components/SiteFooter";
 
 const engineNames: Record<string, string> = {
   lp: "Simplex LP",
@@ -76,6 +77,7 @@ export default function TemplatesPage() {
           ))}
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

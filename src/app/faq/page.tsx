@@ -3,10 +3,86 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OPERATOR_DOC, SOLVER_FUNCTIONS } from "@/lib/functions";
+import SiteFooter from "@/components/SiteFooter";
+import { AUTHOR, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "FAQ — EPICAC",
-  description: "How to structure input spreadsheets, choose an engine, and read run telemetry.",
+  title: "FAQ — How to Use This Free Online Excel-Style Solver",
+  description:
+    "How to structure input .xlsx/.csv files for EPICAC, the free online solver; which engine to choose (Simplex LP, GRG Nonlinear, Evolutionary); supported Excel functions; and how to read run telemetry and sensitivity reports.",
+  alternates: { canonical: "/faq" },
+};
+
+// FAQPage rich-result structured data (concise mirrors of the sections below).
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "What is EPICAC?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "EPICAC (Every Problem Is Constraints And Cells) is a free online solver — an Excel-Solver-style optimizer that runs entirely in your browser with three engines: Simplex LP/MIP (HiGHS), GRG Nonlinear, and Evolutionary. Nothing is uploaded; your data stays on your machine.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Is EPICAC really free?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes — completely free, no signup, no upload, open source. It runs as a static site and all computation happens in your browser via WebAssembly.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How do I structure an input .xlsx or .csv file?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The same way you'd set up Excel's Solver: one contiguous range of decision-variable cells (plain numbers), a single objective formula cell (usually SUMPRODUCT), and one row per constraint with a formula left side and a constant or cell right side. Download a template .xlsx from the Templates page to see the pattern.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Which solver engine should I use?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Simplex LP for linear models (exact optimum with shadow prices and reduced costs, supports integer and binary variables). GRG Nonlinear for smooth curved models. Evolutionary for non-smooth models with IF/MIN/MAX or AllDifferent constraints.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Can it replace Excel's Solver?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "For most models, yes — it covers the same objective/variables/constraints workflow, the same three engine families, and imports Excel workbooks with formulas. It adds live convergence telemetry, run history, comparison, and solution-ensemble insights Excel doesn't have.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Are solver runs reproducible?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. The evolutionary and nonlinear engines use a seedable deterministic random number generator, and every run records its seed, full configuration, and a hash of the sheet — same inputs, same result, bit for bit.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How big can models get?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The hard cap is 1000 decision variables; a few hundred is comfortable. LP models solve in milliseconds, and the Rust/WebAssembly engines evaluate tens of thousands of full-sheet formula passes per second.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Who built EPICAC?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: `EPICAC was built by ${AUTHOR.name}, a developer in Connecticut (CT), as a free open-source project. The name honors Kurt Vonnegut's 1950 short story about a problem-solving computer.`,
+      },
+    },
+  ],
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -29,8 +105,14 @@ function Code({ children }: { children: React.ReactNode }) {
 export default function FaqPage() {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <div className="max-w-3xl mx-auto p-6">
-        <h1 className="text-xl font-semibold mb-6">FAQ &amp; file structure guide</h1>
+        <h1 className="text-xl font-semibold mb-6">
+          FAQ — using EPICAC, the free online solver
+        </h1>
 
         <Section title="What is EPICAC?">
           <p>
@@ -291,7 +373,29 @@ export default function FaqPage() {
             works offline after first load. Clearing site data clears your run history.
           </p>
         </Section>
+
+        <Section title="Who built this?">
+          <p>
+            EPICAC is built and maintained by{" "}
+            <a
+              className="underline text-ink"
+              href={AUTHOR.linkedin}
+              rel="me author"
+              target="_blank"
+            >
+              {AUTHOR.name}
+            </a>
+            , a developer in {AUTHOR.location} ({AUTHOR.locationShort}), as a free, open-source
+            personal project. The{" "}
+            <a className="underline text-ink" href={AUTHOR.repo} target="_blank">
+              full source is on GitHub
+            </a>{" "}
+            — issues and pull requests welcome. If EPICAC solved something for you, that&apos;s
+            the best possible outcome (see: <a className="underline" href={SITE_URL}>the name</a>).
+          </p>
+        </Section>
       </div>
+      <SiteFooter />
     </div>
   );
 }
