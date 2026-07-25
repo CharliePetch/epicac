@@ -218,16 +218,22 @@ function solveLp(job) {
   if (isTarget) {
     lines.push(` tgt: ${terms(objCoef)} = ${num(p.target_value - objConst)}`);
   }
+  const ints = p.int_vars.filter((i) => i < n);
+  const bins = p.bin_vars.filter((i) => i < n);
+  const binSet = new Set(bins);
   lines.push("Bounds");
   for (let i = 0; i < n; i++) {
+    if (binSet.has(i)) {
+      // Explicit 0/1 — infinite bounds here would override the Binary section.
+      lines.push(` 0 <= v${i} <= 1`);
+      continue;
+    }
     const lo = p.bounds[i] ? p.bounds[i][0] : null;
     const hi = p.bounds[i] ? p.bounds[i][1] : null;
     const l = lo === null || lo === undefined ? -INF : lo;
     const h = hi === null || hi === undefined ? INF : hi;
     lines.push(` ${num(l)} <= v${i} <= ${num(h)}`);
   }
-  const ints = p.int_vars.filter((i) => i < n);
-  const bins = p.bin_vars.filter((i) => i < n);
   if (ints.length) {
     lines.push("General");
     lines.push(" " + ints.map((i) => `v${i}`).join(" "));
@@ -265,6 +271,11 @@ function solveLp(job) {
     const i = parseInt(name.slice(1), 10);
     if (!isNaN(i) && i < n) x[i] = col.Primal !== undefined ? col.Primal : 0;
   });
+  // Snap integer/binary solutions: MIP solvers return float noise like 1e-14.
+  const intLike = new Set([...ints, ...bins]);
+  for (const i of intLike) {
+    if (Math.abs(x[i] - Math.round(x[i])) < 1e-6) x[i] = Math.round(x[i]);
+  }
 
   const isMip = ints.length > 0 || bins.length > 0;
   let lpExtras = null;

@@ -185,6 +185,13 @@ export function compileJob(cells: CellMap, config: ModelConfig): CompileOutcome 
       if (bounds[i][0] === null && !binVars.has(i)) bounds[i][0] = 0;
     }
   }
+  // Binary variables are hard-bounded to [0,1] — engines must never receive
+  // open bounds for them (HiGHS lets explicit infinite bounds override the
+  // Binary section, which made bin models unbounded).
+  for (const i of binVars) {
+    const [lo, hi] = bounds[i];
+    bounds[i] = [Math.max(0, lo ?? 0), Math.min(1, hi ?? 1)];
+  }
 
   // --- engine-specific lint ---
   if (config.engine === "lp" && alldiffGroups.length > 0) {

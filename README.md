@@ -35,7 +35,7 @@ sorted slot program evaluated inside WASM — ~100k full-sheet evaluations/secon
 - Insights: inclusion frequency, value distributions, stability scores across the top of the
   final population — "how much should you trust this answer?"
 - Run history in IndexedDB with convergence overlays and config comparison; JSON/CSV export
-- Template gallery (product mix, knapsack, portfolio, staffing, diet, multimodal demo) + FAQ
+- Template gallery (product mix, knapsack, sprint prioritization, portfolio, staffing, diet, multimodal demo) + FAQ
 
 ## Development
 

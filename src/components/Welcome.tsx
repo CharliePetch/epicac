@@ -59,7 +59,7 @@ export default function Welcome({ onDismiss }: { onDismiss: () => void }) {
           >
             See examples
             <span className="block text-[11px] font-normal opacity-80 mt-0.5">
-              six guided scenarios, each with a walkthrough
+              seven guided scenarios, each with a walkthrough
             </span>
           </button>
           <button
