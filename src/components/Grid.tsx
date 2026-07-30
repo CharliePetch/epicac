@@ -368,6 +368,29 @@ export default function Grid() {
               {Array.from({ length: COLS }, (_, c) => {
                 const letter = colName(c + 1);
                 const w = colWidths[letter] ?? CELL_W;
+                // A drag on any column boundary must work from both sides of
+                // the line. Sticky siblings paint over each other, so each th
+                // owns a right-edge handle for itself plus a left-edge handle
+                // that resizes the PREVIOUS column.
+                const startDrag = (col: string) => (e: React.MouseEvent) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const startX = e.clientX;
+                  const startW = colWidths[col] ?? CELL_W;
+                  document.body.style.cursor = "col-resize";
+                  const onMove = (ev: MouseEvent) => {
+                    setColWidth(col, startW + (ev.clientX - startX));
+                  };
+                  const onUp = () => {
+                    document.body.style.cursor = "";
+                    window.removeEventListener("mousemove", onMove);
+                    window.removeEventListener("mouseup", onUp);
+                  };
+                  window.addEventListener("mousemove", onMove);
+                  window.addEventListener("mouseup", onUp);
+                };
+                const handleCls =
+                  "absolute top-0 h-full w-[7px] cursor-col-resize z-30 hover:bg-[var(--accent)]/40";
                 return (
                   <th
                     key={c}
@@ -377,29 +400,25 @@ export default function Grid() {
                     style={{ width: w, minWidth: w }}
                   >
                     {letter}
-                    {/* column resize handle */}
+                    {c > 0 && (
+                      <span
+                        className={`${handleCls} left-0`}
+                        onMouseDown={startDrag(colName(c))}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          setColWidth(colName(c), CELL_W);
+                        }}
+                        title={`Resize column ${colName(c)} · double-click to reset`}
+                      />
+                    )}
                     <span
-                      className="absolute top-0 right-[-3px] w-[7px] h-full cursor-col-resize z-30 hover:bg-[var(--accent-soft)]"
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        const startX = e.clientX;
-                        const startW = w;
-                        const onMove = (ev: MouseEvent) => {
-                          setColWidth(letter, startW + (ev.clientX - startX));
-                        };
-                        const onUp = () => {
-                          window.removeEventListener("mousemove", onMove);
-                          window.removeEventListener("mouseup", onUp);
-                        };
-                        window.addEventListener("mousemove", onMove);
-                        window.addEventListener("mouseup", onUp);
-                      }}
+                      className={`${handleCls} right-0`}
+                      onMouseDown={startDrag(letter)}
                       onDoubleClick={(e) => {
                         e.stopPropagation();
-                        setColWidth(letter, CELL_W); // reset
+                        setColWidth(letter, CELL_W);
                       }}
-                      title="Drag to resize · double-click to reset"
+                      title={`Resize column ${letter} · double-click to reset`}
                     />
                   </th>
                 );
@@ -521,10 +540,14 @@ const GridRow = React.memo(function GridRow({
         return (
           <td
             key={addr}
-            className={`border-b border-r border-hair font-mono text-[12.5px] px-1.5 whitespace-nowrap overflow-hidden text-ellipsis ${
-              isErr ? "text-crit" : isNum ? "text-right text-ink" : "text-left text-ink-2"
-            }`}
+            className={`border-b border-r border-hair font-mono text-[12.5px] px-1.5 ${
+              f?.wrap
+                ? "whitespace-normal break-words leading-snug py-[3px] align-top"
+                : "whitespace-nowrap overflow-hidden text-ellipsis"
+            } ${isErr ? "text-crit" : isNum ? "text-right text-ink" : "text-left text-ink-2"}`}
             style={{
+              // On table cells `height` acts as a minimum — wrapped content
+              // grows the whole row automatically.
               height: CELL_H,
               background: bg || undefined,
               fontWeight: f?.bold ? 650 : undefined,
@@ -619,6 +642,19 @@ function FormatBar() {
         title="Italic"
       >
         <span className="italic font-serif">I</span>
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => applyFormat(addrs, { wrap: !af?.wrap })}
+        className={btn(!!af?.wrap)}
+        title="Wrap text (row grows to fit)"
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M4 6h16" />
+          <path d="M4 12h12a3 3 0 0 1 0 6h-7" />
+          <polyline points="12 15 9 18 12 21" />
+        </svg>
       </button>
 
       <span className="w-px h-4 bg-[var(--grid-hair)] mx-0.5" />

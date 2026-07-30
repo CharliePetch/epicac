@@ -35,7 +35,17 @@ export default function Workbench() {
   const [importError, setImportError] = useState<string | null>(null);
   const [welcome, setWelcome] = useState(false);
   const [panelW, setPanelW] = useState(430);
+  const [panelOpen, setPanelOpen] = useState(true);
   const prevPhase = useRef(runPhase);
+
+  const togglePanel = (open: boolean) => {
+    setPanelOpen(open);
+    try {
+      localStorage.setItem("epicac-panel-open", open ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     solverClient.prewarm();
@@ -45,10 +55,16 @@ export default function Workbench() {
     try {
       const w = parseInt(localStorage.getItem("epicac-panel-w") ?? "", 10);
       if (!isNaN(w)) setPanelW(Math.max(340, Math.min(760, w)));
+      if (localStorage.getItem("epicac-panel-open") === "0") setPanelOpen(false);
     } catch {
       // ignore
     }
   }, []);
+
+  // Solving always reveals the panel — results have to land somewhere visible.
+  useEffect(() => {
+    if (runPhase === "running") setPanelOpen(true);
+  }, [runPhase]);
 
   const startPanelResize = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -184,43 +200,72 @@ export default function Workbench() {
           <Grid />
           <TourCard />
         </div>
-        {/* draggable divider */}
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          title="Drag to resize the panel"
-          onMouseDown={startPanelResize}
-          className="w-[5px] shrink-0 cursor-col-resize bg-[var(--grid-hair)] hover:bg-[var(--accent)] transition-colors"
-        />
-        <div style={{ width: panelW }} className="shrink-0 flex flex-col min-h-0 bg-page">
-          <div className="flex border-b border-hair shrink-0">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`px-4 py-2 text-sm border-b-2 -mb-px transition-colors ${
-                  tab === t.id
-                    ? "border-[var(--accent)] text-ink font-medium"
-                    : "border-transparent text-muted hover:text-ink-2"
-                }`}
-              >
-                {t.label}
-                {t.id === "results" && runPhase === "running" && (
-                  <span
-                    className="inline-block size-1.5 rounded-full ml-1.5 animate-pulse align-middle"
-                    style={{ background: "var(--series-4)" }}
-                  />
-                )}
-              </button>
-            ))}
-          </div>
-          <div className="flex-1 min-h-0">
-            {tab === "model" && <ModelPanel />}
-            {tab === "results" && <RunPanel />}
-            {tab === "insights" && <InsightsPanel />}
-          </div>
-        </div>
+        {panelOpen ? (
+          <>
+            {/* draggable divider */}
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              title="Drag to resize the panel"
+              onMouseDown={startPanelResize}
+              className="w-[5px] shrink-0 cursor-col-resize bg-[var(--grid-hair)] hover:bg-[var(--accent)] transition-colors"
+            />
+            <div style={{ width: panelW }} className="shrink-0 flex flex-col min-h-0 bg-page">
+              <div className="flex items-center border-b border-hair shrink-0">
+                {tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className={`px-4 py-2 text-sm border-b-2 -mb-px transition-colors ${
+                      tab === t.id
+                        ? "border-[var(--accent)] text-ink font-medium"
+                        : "border-transparent text-muted hover:text-ink-2"
+                    }`}
+                  >
+                    {t.label}
+                    {t.id === "results" && runPhase === "running" && (
+                      <span
+                        className="inline-block size-1.5 rounded-full ml-1.5 animate-pulse align-middle"
+                        style={{ background: "var(--series-4)" }}
+                      />
+                    )}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => togglePanel(false)}
+                  title="Hide panel"
+                  aria-label="Hide the solver panel"
+                  className="ml-auto mr-2 h-7 w-7 flex items-center justify-center rounded-md border border-hair text-muted hover:text-ink hover:border-baseline transition-colors"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <polyline points="9 6 15 12 9 18" />
+                  </svg>
+                </button>
+              </div>
+              <div className="flex-1 min-h-0">
+                {tab === "model" && <ModelPanel />}
+                {tab === "results" && <RunPanel />}
+                {tab === "insights" && <InsightsPanel />}
+              </div>
+            </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => togglePanel(true)}
+            title="Show the solver panel"
+            className="w-8 shrink-0 border-l border-hair bg-surface flex flex-col items-center gap-3 pt-3 text-muted hover:text-ink transition-colors"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <polyline points="15 6 9 12 15 18" />
+            </svg>
+            <span className="[writing-mode:vertical-rl] text-[10px] font-medium uppercase tracking-[0.14em]">
+              Solver panel
+            </span>
+          </button>
+        )}
         {welcome && <Welcome onDismiss={() => setWelcome(false)} />}
       </div>
     </div>

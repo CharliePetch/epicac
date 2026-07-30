@@ -16,6 +16,8 @@ export interface CellFormat {
   align?: "left" | "center" | "right";
   fill?: CellFill;
   num?: NumFormat;
+  /** Wrap text; the row auto-grows to fit. */
+  wrap?: boolean;
 }
 
 export type FormatMap = Record<string, CellFormat>; // "A1" -> format

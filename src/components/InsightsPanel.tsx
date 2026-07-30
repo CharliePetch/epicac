@@ -120,7 +120,7 @@ function Insights({ run }: { run: RunRecord }) {
   const feasibleTop = top.filter((m) => m.violation <= 1e-6).length;
 
   return (
-    <div className="flex flex-col gap-3 p-4 overflow-y-auto h-full">
+    <div className="p-4 overflow-y-auto h-full space-y-3">
       <div className="text-xs text-muted">
         Analyzing the top {top.length} of {pop.length} kept solutions ({feasibleTop} feasible).
         The question: <span className="text-ink-2">how much should you trust this answer?</span>

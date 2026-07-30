@@ -51,7 +51,9 @@ export default function RunPanel() {
         : "var(--critical)";
 
   return (
-    <div className="flex flex-col gap-3 p-4 overflow-y-auto h-full">
+    // Block layout, not flex-col: flex children with overflow-x-auto tables
+    // were allowed to shrink to zero height, collapsing the report sections.
+    <div className="p-4 overflow-y-auto h-full space-y-3">
       {/* status header */}
       <div className="flex items-baseline gap-3 flex-wrap">
         <span
