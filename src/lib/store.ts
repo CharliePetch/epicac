@@ -4,8 +4,11 @@
 
 import { create } from "zustand";
 import {
+  CellFormat,
   CellMap,
+  ColWidthMap,
   ConstraintDef,
+  FormatMap,
   ModelConfig,
   RunRecord,
   SolveResult,
@@ -24,11 +27,15 @@ export type RunPhase = "idle" | "running" | "done" | "error";
 interface Snapshot {
   cells: CellMap;
   config: ModelConfig;
+  formats: FormatMap;
+  colWidths: ColWidthMap;
 }
 
 interface AppState {
   cells: CellMap;
   config: ModelConfig;
+  formats: FormatMap;
+  colWidths: ColWidthMap;
   selection: string | null; // e.g. "A1" or "A1:B4"
   lints: Lint[];
   past: Snapshot[];
@@ -51,8 +58,15 @@ interface AppState {
 
   setCell: (addr: string, content: string) => void;
   setCells: (updates: CellMap) => void;
-  loadSheet: (cells: CellMap, config?: Partial<ModelConfig>) => void;
+  loadSheet: (
+    cells: CellMap,
+    config?: Partial<ModelConfig>,
+    extras?: { formats?: FormatMap; colWidths?: ColWidthMap }
+  ) => void;
   clearSheet: () => void;
+  applyFormat: (addrs: string[], patch: Partial<CellFormat>) => void;
+  clearFormats: (addrs: string[]) => void;
+  setColWidth: (col: string, width: number) => void;
 
   updateConfig: (patch: Partial<ModelConfig>) => void;
   updateOptions: (patch: Partial<ModelConfig["options"]>) => void;
@@ -95,14 +109,21 @@ export const useApp = create<AppState>((set, get) => {
     }
     lastPushTag = tag;
     lastPushAt = now;
-    const { cells, config, past } = get();
-    const snap: Snapshot = { cells, config: structuredClone(config) };
+    const { cells, config, formats, colWidths, past } = get();
+    const snap: Snapshot = {
+      cells,
+      config: structuredClone(config),
+      formats,
+      colWidths,
+    };
     set({ past: [...past.slice(-HISTORY_LIMIT + 1), snap], future: [] });
   };
 
   return {
   cells: {},
   config: structuredClone(defaultModelConfig),
+  formats: {},
+  colWidths: {},
   selection: null,
   lints: [],
   past: [],
@@ -143,11 +164,13 @@ export const useApp = create<AppState>((set, get) => {
     get().refreshLints();
   },
 
-  loadSheet: (cells, config) => {
+  loadSheet: (cells, config, extras) => {
     pushHistory("sheet:load" + Date.now());
     set({
       cells: { ...cells },
       config: { ...structuredClone(defaultModelConfig), ...structuredClone(config ?? {}) },
+      formats: { ...(extras?.formats ?? {}) },
+      colWidths: { ...(extras?.colWidths ?? {}) },
       result: null,
       liveEvents: [],
       runPhase: "idle",
@@ -166,6 +189,8 @@ export const useApp = create<AppState>((set, get) => {
     set({
       cells: {},
       config: structuredClone(defaultModelConfig),
+      formats: {},
+      colWidths: {},
       result: null,
       liveEvents: [],
       runPhase: "idle",
@@ -224,6 +249,38 @@ export const useApp = create<AppState>((set, get) => {
   },
 
   setSelection: (sel) => set({ selection: sel }),
+
+  applyFormat: (addrs, patch) => {
+    if (addrs.length === 0) return;
+    pushHistory("format:" + Object.keys(patch).join(","));
+    const formats = { ...get().formats };
+    for (const addr of addrs) {
+      const a = normalizeRef(addr);
+      const merged: CellFormat = { ...formats[a], ...patch };
+      // Toggling a boolean off / clearing a value removes the key.
+      (Object.keys(merged) as (keyof CellFormat)[]).forEach((k) => {
+        if (merged[k] === undefined || merged[k] === false) delete merged[k];
+      });
+      if (Object.keys(merged).length === 0) delete formats[a];
+      else formats[a] = merged;
+    }
+    set({ formats });
+  },
+
+  clearFormats: (addrs) => {
+    if (addrs.length === 0) return;
+    pushHistory("format:clear" + Date.now());
+    const formats = { ...get().formats };
+    for (const addr of addrs) delete formats[normalizeRef(addr)];
+    set({ formats });
+  },
+
+  setColWidth: (col, width) => {
+    pushHistory(`colwidth:${col}`);
+    set({
+      colWidths: { ...get().colWidths, [col.toUpperCase()]: Math.round(Math.max(48, Math.min(420, width))) },
+    });
+  },
 
   refreshLints: () => {
     const { cells, config } = get();
@@ -325,29 +382,33 @@ export const useApp = create<AppState>((set, get) => {
   },
 
   undo: () => {
-    const { past, future, cells, config } = get();
+    const { past, future, cells, config, formats, colWidths } = get();
     if (past.length === 0) return;
     const prev = past[past.length - 1];
     lastPushTag = ""; // an undo breaks any coalescing streak
     set({
       past: past.slice(0, -1),
-      future: [...future, { cells, config: structuredClone(config) }],
+      future: [...future, { cells, config: structuredClone(config), formats, colWidths }],
       cells: prev.cells,
       config: prev.config,
+      formats: prev.formats ?? {},
+      colWidths: prev.colWidths ?? {},
     });
     get().refreshLints();
   },
 
   redo: () => {
-    const { past, future, cells, config } = get();
+    const { past, future, cells, config, formats, colWidths } = get();
     if (future.length === 0) return;
     const next = future[future.length - 1];
     lastPushTag = "";
     set({
       future: future.slice(0, -1),
-      past: [...past, { cells, config: structuredClone(config) }],
+      past: [...past, { cells, config: structuredClone(config), formats, colWidths }],
       cells: next.cells,
       config: next.config,
+      formats: next.formats ?? {},
+      colWidths: next.colWidths ?? {},
     });
     get().refreshLints();
   },

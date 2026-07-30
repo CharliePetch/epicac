@@ -3,6 +3,24 @@
 
 export type CellMap = Record<string, string>; // "A1" -> raw content: "12", "=SUM(A1:A3)", or a text label
 
+// ---------- Cell formatting ----------
+// Fills are semantic slots resolved through CSS variables so they stay
+// readable in both light and dark mode — never raw hex.
+
+export type CellFill = "accent" | "gray" | "green" | "amber" | "magenta";
+export type NumFormat = "auto" | "int" | "2dp" | "usd" | "pct";
+
+export interface CellFormat {
+  bold?: boolean;
+  italic?: boolean;
+  align?: "left" | "center" | "right";
+  fill?: CellFill;
+  num?: NumFormat;
+}
+
+export type FormatMap = Record<string, CellFormat>; // "A1" -> format
+export type ColWidthMap = Record<string, number>; // "A" -> px
+
 export type EngineType = "lp" | "grg" | "ga";
 
 export type Direction = "max" | "min" | "target";

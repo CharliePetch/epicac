@@ -58,7 +58,10 @@ export default function TemplatesPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    loadSheet(t.cells, t.config);
+                    loadSheet(t.cells, t.config, {
+                      formats: t.formats,
+                      colWidths: t.colWidths,
+                    });
                     startTour(t.tour);
                     router.push("/");
                   }}

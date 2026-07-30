@@ -20,6 +20,8 @@ export default function Workbench() {
   const runPhase = useApp((s) => s.runPhase);
   const cells = useApp((s) => s.cells);
   const config = useApp((s) => s.config);
+  const formats = useApp((s) => s.formats);
+  const colWidths = useApp((s) => s.colWidths);
   const loadSheet = useApp((s) => s.loadSheet);
   const clearSheet = useApp((s) => s.clearSheet);
   const undo = useApp((s) => s.undo);
@@ -32,6 +34,7 @@ export default function Workbench() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [welcome, setWelcome] = useState(false);
+  const [panelW, setPanelW] = useState(430);
   const prevPhase = useRef(runPhase);
 
   useEffect(() => {
@@ -39,7 +42,35 @@ export default function Workbench() {
     if (shouldShowWelcome(Object.keys(useApp.getState().cells).length)) {
       setWelcome(true);
     }
+    try {
+      const w = parseInt(localStorage.getItem("epicac-panel-w") ?? "", 10);
+      if (!isNaN(w)) setPanelW(Math.max(340, Math.min(760, w)));
+    } catch {
+      // ignore
+    }
   }, []);
+
+  const startPanelResize = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = panelW;
+    const onMove = (ev: MouseEvent) => {
+      // dragging left grows the panel
+      const w = Math.max(340, Math.min(760, startW + (startX - ev.clientX)));
+      setPanelW(w);
+      try {
+        localStorage.setItem("epicac-panel-w", String(w));
+      } catch {
+        // ignore
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
 
   // Global undo/redo shortcuts (Cmd/Ctrl+Z, Shift+Z or Ctrl+Y) — skipped while
   // typing in an input so native text-field undo still works there.
@@ -71,7 +102,7 @@ export default function Workbench() {
     try {
       setImportError(null);
       const res = await importSpreadsheet(file);
-      loadSheet(res.cells, res.config);
+      loadSheet(res.cells, res.config, { formats: res.formats, colWidths: res.colWidths });
       setTab("model");
     } catch (e) {
       setImportError(e instanceof Error ? e.message : String(e));
@@ -120,7 +151,9 @@ export default function Workbench() {
         <span className="w-px h-4 bg-[var(--grid-hair)] mx-1" />
         <ToolbarBtn onClick={() => fileRef.current?.click()}>Import .xlsx / .csv</ToolbarBtn>
         <ToolbarBtn onClick={() => exportSheetXlsx(cells)}>Export .xlsx</ToolbarBtn>
-        <ToolbarBtn onClick={() => exportSolverJson(cells, config)}>Save model</ToolbarBtn>
+        <ToolbarBtn onClick={() => exportSolverJson(cells, config, { formats, colWidths })}>
+          Save model
+        </ToolbarBtn>
         <ToolbarBtn
           onClick={() => {
             if (Object.keys(cells).length === 0 || confirm("Clear the sheet and model?")) {
@@ -147,11 +180,19 @@ export default function Workbench() {
       </div>
 
       <div className="flex-1 min-h-0 flex relative">
-        <div className="flex-1 min-w-0 border-r border-hair relative">
+        <div className="flex-1 min-w-0 relative">
           <Grid />
           <TourCard />
         </div>
-        <div className="w-[430px] shrink-0 flex flex-col min-h-0 bg-page">
+        {/* draggable divider */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          title="Drag to resize the panel"
+          onMouseDown={startPanelResize}
+          className="w-[5px] shrink-0 cursor-col-resize bg-[var(--grid-hair)] hover:bg-[var(--accent)] transition-colors"
+        />
+        <div style={{ width: panelW }} className="shrink-0 flex flex-col min-h-0 bg-page">
           <div className="flex border-b border-hair shrink-0">
             {tabs.map((t) => (
               <button

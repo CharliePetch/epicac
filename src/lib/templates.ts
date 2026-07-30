@@ -2,13 +2,17 @@
 // openable in the workbench or downloadable as .xlsx.
 
 import {
+  CellFormat,
   CellMap,
+  ColWidthMap,
   EngineType,
+  FormatMap,
   ModelConfig,
   TourStep,
   defaultModelConfig,
   defaultOptions,
 } from "./types";
+import { expandRefList } from "./refs";
 
 export interface Template {
   id: string;
@@ -19,7 +23,23 @@ export interface Template {
   cells: CellMap;
   config: Partial<ModelConfig>;
   tour: TourStep[];
+  formats?: FormatMap;
+  colWidths?: ColWidthMap;
 }
+
+/** Expand range-keyed format shorthand ("A3:D3": {...}) into per-cell formats. */
+const F = (m: Record<string, CellFormat>): FormatMap => {
+  const out: FormatMap = {};
+  for (const [key, fmt] of Object.entries(m)) {
+    for (const addr of expandRefList(key)) {
+      out[addr] = { ...(out[addr] ?? {}), ...fmt };
+    }
+  }
+  return out;
+};
+
+const hdr: CellFormat = { bold: true, fill: "gray" };
+const title: CellFormat = { bold: true };
 
 const base = (over: Partial<ModelConfig>): Partial<ModelConfig> => ({
   ...structuredClone(defaultModelConfig),
@@ -38,6 +58,17 @@ const con = (lhs: string, rel: ModelConfig["constraints"][0]["rel"], rhs = "") =
 export const templates: Template[] = [
   {
     id: "product-mix",
+    colWidths: { A: 150, F: 120, G: 110, H: 100 },
+    formats: F({
+      A1: title,
+      "B3:D3": hdr,
+      F4: title,
+      G4: { bold: true, num: "usd" },
+      "B5:D5": { num: "usd" },
+      F6: hdr,
+      H6: hdr,
+      "F7:H9": { num: "int" },
+    }),
     name: "Product mix",
     engine: "lp",
     tagline: "The classic LP: what to build with limited wood, labor, and metal.",
@@ -89,6 +120,16 @@ export const templates: Template[] = [
   },
   {
     id: "knapsack",
+    colWidths: { A: 150 },
+    formats: F({
+      A1: title,
+      "A3:D3": hdr,
+      "C13:C14": title,
+      D13: { bold: true, num: "int" },
+      D14: { num: "int" },
+      F14: title,
+      G14: { bold: true, fill: "amber" },
+    }),
     name: "Knapsack",
     engine: "ga",
     tagline: "Pack the best gear under a weight limit — binary choices.",
@@ -142,6 +183,17 @@ export const templates: Template[] = [
   },
   {
     id: "sprint",
+    colWidths: { A: 175 },
+    formats: F({
+      A1: title,
+      "A3:I3": hdr,
+      "A26:A32": title,
+      D26: { bold: true, num: "int" },
+      "D27:D30": { num: "int" },
+      "G27:G29": { bold: true, fill: "amber" },
+      D31: { fill: "green", num: "int" },
+      D32: { fill: "green", italic: true, num: "2dp" },
+    }),
     name: "Sprint prioritization",
     engine: "lp",
     tagline: "20 features, 3 team velocities, one sprint — what makes the cut?",
@@ -217,6 +269,16 @@ export const templates: Template[] = [
   },
   {
     id: "portfolio",
+    colWidths: { A: 150, C: 110, E: 110 },
+    formats: F({
+      A1: title,
+      "A3:E3": hdr,
+      "B4:B7": { num: "pct" },
+      "A9:A11": title,
+      C9: { bold: true, num: "2dp" },
+      C10: { num: "2dp" },
+      "F10:F11": { bold: true, fill: "amber" },
+    }),
     name: "Portfolio allocation",
     engine: "grg",
     tagline: "Minimize risk for a target return — smooth nonlinear.",
@@ -268,6 +330,14 @@ export const templates: Template[] = [
   },
   {
     id: "staffing",
+    colWidths: { A: 115 },
+    formats: F({
+      A1: title,
+      "A3:D3": hdr,
+      "D4:D10": { fill: "amber" },
+      A12: title,
+      C12: { bold: true, num: "int" },
+    }),
     name: "Staff scheduling",
     engine: "lp",
     tagline: "Cover a weekly demand curve with 5-day shifts — integer LP.",
@@ -316,6 +386,17 @@ export const templates: Template[] = [
   },
   {
     id: "diet",
+    colWidths: { A: 135 },
+    formats: F({
+      A1: title,
+      "A3:F3": hdr,
+      "C4:C9": { num: "usd" },
+      "A11:A14": title,
+      C11: { bold: true, num: "usd" },
+      "E12:E14": { italic: true, fill: "gray" },
+      A16: { italic: true },
+      C16: { bold: true, fill: "amber" },
+    }),
     name: "Diet problem",
     engine: "lp",
     tagline: "Stigler's 1945 classic: cheapest diet meeting nutrition floors.",
@@ -372,6 +453,14 @@ export const templates: Template[] = [
   },
   {
     id: "wavy",
+    colWidths: { A: 150, B: 130 },
+    formats: F({
+      A1: title,
+      "A3:A4": title,
+      A6: title,
+      B6: { bold: true, num: "2dp" },
+      A8: { italic: true, fill: "gray" },
+    }),
     name: "Wavy landscape",
     engine: "ga",
     tagline: "A multimodal trap: watch GRG get stuck and Evolutionary escape.",

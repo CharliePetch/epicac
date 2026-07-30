@@ -1,7 +1,7 @@
 // XLSX/CSV import and export via SheetJS, plus .solver.json model files.
 
 import * as XLSX from "xlsx";
-import { CellMap, ModelConfig } from "./types";
+import { CellMap, ColWidthMap, FormatMap, ModelConfig } from "./types";
 import { colName } from "./refs";
 import { SHEET_COLS, SHEET_ROWS } from "./sheet";
 
@@ -9,6 +9,8 @@ export interface ImportResult {
   cells: CellMap;
   sheetName: string;
   config?: Partial<ModelConfig>;
+  formats?: FormatMap;
+  colWidths?: ColWidthMap;
 }
 
 const MAX_ROWS = SHEET_ROWS;
@@ -17,11 +19,22 @@ const MAX_COLS = SHEET_COLS;
 export async function importSpreadsheet(file: File): Promise<ImportResult> {
   if (file.name.endsWith(".json")) {
     const text = await file.text();
-    const parsed = JSON.parse(text) as { cells: CellMap; config?: Partial<ModelConfig> };
+    const parsed = JSON.parse(text) as {
+      cells: CellMap;
+      config?: Partial<ModelConfig>;
+      formats?: FormatMap;
+      colWidths?: ColWidthMap;
+    };
     if (!parsed.cells || typeof parsed.cells !== "object") {
       throw new Error("Not a valid solver file (missing 'cells').");
     }
-    return { cells: parsed.cells, sheetName: file.name, config: parsed.config };
+    return {
+      cells: parsed.cells,
+      sheetName: file.name,
+      config: parsed.config,
+      formats: parsed.formats,
+      colWidths: parsed.colWidths,
+    };
   }
 
   const buf = await file.arrayBuffer();
@@ -78,10 +91,22 @@ export function exportSheetXlsx(cells: CellMap, filename = "solver-model.xlsx") 
   XLSX.writeFile(wb, filename);
 }
 
-export function exportSolverJson(cells: CellMap, config: ModelConfig, filename = "model.solver.json") {
-  const blob = new Blob([JSON.stringify({ version: 1, cells, config }, null, 2)], {
-    type: "application/json",
-  });
+export function exportSolverJson(
+  cells: CellMap,
+  config: ModelConfig,
+  extras?: { formats?: FormatMap; colWidths?: ColWidthMap },
+  filename = "model.solver.json"
+) {
+  const blob = new Blob(
+    [
+      JSON.stringify(
+        { version: 2, cells, config, formats: extras?.formats, colWidths: extras?.colWidths },
+        null,
+        2
+      ),
+    ],
+    { type: "application/json" }
+  );
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

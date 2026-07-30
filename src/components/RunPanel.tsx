@@ -197,32 +197,38 @@ export default function RunPanel() {
             Constraint report{" "}
             <span className="text-muted font-normal">— what&apos;s pinning the solution</span>
           </div>
-          <table className="w-full text-xs">
+          <table className="w-full text-[11px] table-fixed">
             <thead>
               <tr className="text-muted text-left">
-                <th className="pr-3 pb-1 font-medium">constraint</th>
-                <th className="pr-3 pb-1 font-medium text-right">lhs</th>
-                <th className="pr-3 pb-1 font-medium text-right">rhs</th>
-                <th className="pr-3 pb-1 font-medium text-right">slack</th>
+                <th className="pr-2 pb-1 font-medium">constraint</th>
+                <th className="pr-2 pb-1 font-medium text-right w-[17%]">lhs</th>
+                <th className="pr-2 pb-1 font-medium text-right w-[17%]">rhs</th>
+                <th className="pr-2 pb-1 font-medium text-right w-[15%]">slack</th>
                 {result.constraints.some((c) => c.shadowPrice !== undefined) && (
-                  <th className="pr-3 pb-1 font-medium text-right">shadow price</th>
+                  <th className="pr-2 pb-1 font-medium text-right w-[16%]">shadow</th>
                 )}
-                <th className="pb-1 font-medium">status</th>
+                <th className="pb-1 font-medium w-[70px]">status</th>
               </tr>
             </thead>
             <tbody className="font-mono">
               {result.constraints.map((c, i) => (
                 <tr key={i} className="border-t border-hair">
-                  <td className="pr-3 py-1 text-ink-2">{c.label}</td>
-                  <td className="pr-3 py-1 text-right text-ink">{fmt(c.lhs)}</td>
-                  <td className="pr-3 py-1 text-right text-ink">{fmt(c.rhs)}</td>
-                  <td className="pr-3 py-1 text-right text-ink">{fmt(c.slack)}</td>
+                  <td className="pr-2 py-1 text-ink-2 truncate" title={c.label}>
+                    {c.label}
+                  </td>
+                  <td className="pr-2 py-1 text-right text-ink truncate" title={String(c.lhs)}>
+                    {fmt(c.lhs)}
+                  </td>
+                  <td className="pr-2 py-1 text-right text-ink truncate" title={String(c.rhs)}>
+                    {fmt(c.rhs)}
+                  </td>
+                  <td className="pr-2 py-1 text-right text-ink truncate">{fmt(c.slack)}</td>
                   {result.constraints.some((x) => x.shadowPrice !== undefined) && (
-                    <td className="pr-3 py-1 text-right text-ink">
+                    <td className="pr-2 py-1 text-right text-ink truncate">
                       {c.shadowPrice !== undefined ? fmt(c.shadowPrice) : "—"}
                     </td>
                   )}
-                  <td className="py-1">
+                  <td className="py-1 whitespace-nowrap">
                     {c.binding ? (
                       <span className="text-[10px] font-sans font-semibold uppercase" style={{ color: "var(--series-3)" }}>
                         ● binding
@@ -241,24 +247,26 @@ export default function RunPanel() {
       {result && result.variables.length > 0 && (
         <div className="rounded-lg border border-hair bg-surface p-3 overflow-x-auto">
           <div className="text-xs font-medium text-ink-2 mb-2">Variables</div>
-          <table className="w-full text-xs">
+          <table className="w-full text-[11px] table-fixed">
             <thead>
               <tr className="text-muted text-left">
-                <th className="pr-3 pb-1 font-medium">cell</th>
-                <th className="pr-3 pb-1 font-medium text-right">value</th>
+                <th className="pr-2 pb-1 font-medium w-[70px]">cell</th>
+                <th className="pr-2 pb-1 font-medium text-right">value</th>
                 {result.variables.some((v) => v.reducedCost !== undefined) && (
-                  <th className="pr-3 pb-1 font-medium text-right">reduced cost</th>
+                  <th className="pr-2 pb-1 font-medium text-right">reduced cost</th>
                 )}
-                <th className="pb-1 font-medium">at bound</th>
+                <th className="pb-1 font-medium w-[64px]">at bound</th>
               </tr>
             </thead>
             <tbody className="font-mono">
               {result.variables.map((v) => (
                 <tr key={v.cell} className="border-t border-hair">
-                  <td className="pr-3 py-1 text-ink-2">{v.cell}</td>
-                  <td className="pr-3 py-1 text-right text-ink">{fmt(v.value)}</td>
+                  <td className="pr-2 py-1 text-ink-2">{v.cell}</td>
+                  <td className="pr-2 py-1 text-right text-ink truncate" title={String(v.value)}>
+                    {fmt(v.value)}
+                  </td>
                   {result.variables.some((x) => x.reducedCost !== undefined) && (
-                    <td className="pr-3 py-1 text-right text-ink">
+                    <td className="pr-2 py-1 text-right text-ink truncate">
                       {v.reducedCost !== undefined ? fmt(v.reducedCost) : "—"}
                     </td>
                   )}

@@ -84,6 +84,31 @@ export function evaluateSheet(cells: CellMap): EvaluatedSheet {
   return result;
 }
 
+import type { NumFormat } from "./types";
+
+/** Apply a cell's number format to a numeric value for display. */
+export function formatWithNum(v: number, num: NumFormat | undefined): string {
+  switch (num) {
+    case "int":
+      return Math.round(v).toLocaleString("en-US");
+    case "2dp":
+      return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    case "usd":
+      return v.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    case "pct":
+      return (
+        (v * 100).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%"
+      );
+    default:
+      return formatNumber(v);
+  }
+}
+
 export function formatNumber(v: number): string {
   if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
   if (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-4 && v !== 0)) return v.toExponential(4);

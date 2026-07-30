@@ -62,6 +62,13 @@
   --role-obj-line: rgba(12, 163, 12, 0.55);
   --role-con-bg: rgba(232, 123, 164, 0.14);
 
+  /* formatting fills (theme-aware, applied via cell formats) */
+  --fill-accent: rgba(15, 118, 110, 0.1);
+  --fill-gray: rgba(107, 112, 117, 0.1);
+  --fill-green: rgba(12, 131, 0, 0.1);
+  --fill-amber: rgba(237, 161, 0, 0.15);
+  --fill-magenta: rgba(232, 123, 164, 0.15);
+
   /* chart chrome */
   --chart-grid: #e1e0d9;
   --chart-axis: #898781;
@@ -107,7 +114,13 @@
     --role-obj-line: rgba(12, 163, 12, 0.6);
     --role-con-bg: rgba(213, 81, 129, 0.12);
 
-    --chart-grid: #242928;
+    --fill-accent: rgba(45, 212, 191, 0.13);
+  --fill-gray: rgba(154, 163, 161, 0.12);
+  --fill-green: rgba(12, 163, 12, 0.14);
+  --fill-amber: rgba(201, 133, 0, 0.17);
+  --fill-magenta: rgba(213, 81, 129, 0.14);
+
+  --chart-grid: #242928;
     --chart-axis: #8f9894;
     --chart-baseline: #313736;
   }
@@ -150,6 +163,12 @@
   --role-obj-bg: rgba(12, 163, 12, 0.15);
   --role-obj-line: rgba(12, 163, 12, 0.6);
   --role-con-bg: rgba(213, 81, 129, 0.12);
+
+  --fill-accent: rgba(45, 212, 191, 0.13);
+  --fill-gray: rgba(154, 163, 161, 0.12);
+  --fill-green: rgba(12, 163, 12, 0.14);
+  --fill-amber: rgba(201, 133, 0, 0.17);
+  --fill-magenta: rgba(213, 81, 129, 0.14);
 
   --chart-grid: #242928;
   --chart-axis: #8f9894;

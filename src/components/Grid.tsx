@@ -16,10 +16,16 @@ import React, {
   useState,
 } from "react";
 import { useApp } from "@/lib/store";
-import { EvaluatedSheet, SHEET_COLS, SHEET_ROWS, evaluateSheet } from "@/lib/sheet";
+import {
+  EvaluatedSheet,
+  SHEET_COLS,
+  SHEET_ROWS,
+  evaluateSheet,
+  formatWithNum,
+} from "@/lib/sheet";
 import { colName, expandRefList, normalizeRef, parseRef, refToA1 } from "@/lib/refs";
 import { OPERATOR_DOC, SOLVER_FUNCTIONS } from "@/lib/functions";
-import { CellMap } from "@/lib/types";
+import { CellFill, CellMap, FormatMap, NumFormat } from "@/lib/types";
 
 const ROWS = SHEET_ROWS;
 const COLS = SHEET_COLS;
@@ -61,6 +67,9 @@ export default function Grid() {
   const setSelection = useApp((s) => s.setSelection);
   const undo = useApp((s) => s.undo);
   const redo = useApp((s) => s.redo);
+  const formats = useApp((s) => s.formats);
+  const colWidths = useApp((s) => s.colWidths);
+  const setColWidth = useApp((s) => s.setColWidth);
 
   const [sel, setSel] = useState<Sel>({ a: { col: 1, row: 1 }, b: { col: 1, row: 1 } });
   const [editing, setEditing] = useState<{ addr: string; value: string } | null>(null);
@@ -340,6 +349,9 @@ export default function Grid() {
         <FunctionsPopover />
       </div>
 
+      {/* format bar */}
+      <FormatBar />
+
       {/* grid */}
       <div
         ref={containerRef}
@@ -353,17 +365,45 @@ export default function Grid() {
           <thead>
             <tr>
               <th className="sticky top-0 left-0 z-30 bg-surface border-b border-r border-hair w-10 min-w-10 h-[24px]" />
-              {Array.from({ length: COLS }, (_, c) => (
-                <th
-                  key={c}
-                  className={`sticky top-0 z-20 bg-surface border-b border-r border-hair text-[11px] font-medium h-[24px] ${
-                    c + 1 >= lo.col && c + 1 <= hi.col ? "text-ink" : "text-muted"
-                  }`}
-                  style={{ width: CELL_W, minWidth: CELL_W }}
-                >
-                  {colName(c + 1)}
-                </th>
-              ))}
+              {Array.from({ length: COLS }, (_, c) => {
+                const letter = colName(c + 1);
+                const w = colWidths[letter] ?? CELL_W;
+                return (
+                  <th
+                    key={c}
+                    className={`sticky top-0 z-20 bg-surface border-b border-r border-hair text-[11px] font-medium h-[24px] relative ${
+                      c + 1 >= lo.col && c + 1 <= hi.col ? "text-ink" : "text-muted"
+                    }`}
+                    style={{ width: w, minWidth: w }}
+                  >
+                    {letter}
+                    {/* column resize handle */}
+                    <span
+                      className="absolute top-0 right-[-3px] w-[7px] h-full cursor-col-resize z-30 hover:bg-[var(--accent-soft)]"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const startX = e.clientX;
+                        const startW = w;
+                        const onMove = (ev: MouseEvent) => {
+                          setColWidth(letter, startW + (ev.clientX - startX));
+                        };
+                        const onUp = () => {
+                          window.removeEventListener("mousemove", onMove);
+                          window.removeEventListener("mouseup", onUp);
+                        };
+                        window.addEventListener("mousemove", onMove);
+                        window.addEventListener("mouseup", onUp);
+                      }}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        setColWidth(letter, CELL_W); // reset
+                      }}
+                      title="Drag to resize · double-click to reset"
+                    />
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -378,6 +418,7 @@ export default function Grid() {
                   cells={cells}
                   sheet={sheet}
                   roles={roles}
+                  formats={formats}
                   loC={inSelRows ? lo.col : -1}
                   hiC={inSelRows ? hi.col : -1}
                   activeCol={sel.a.row === r ? sel.a.col : -1}
@@ -424,11 +465,13 @@ const GridRow = React.memo(function GridRow({
   editingCol,
   editingValue,
   api,
+  formats,
 }: {
   r: number;
   cells: CellMap;
   sheet: EvaluatedSheet;
   roles: Roles;
+  formats: FormatMap;
   /** selection column bounds for this row, or -1 if the row isn't selected */
   loC: number;
   hiC: number;
@@ -454,8 +497,12 @@ const GridRow = React.memo(function GridRow({
         const col = c + 1;
         const addr = `${colName(col)}${r}`;
         const raw = cells[addr];
-        const display = sheet.values.get(addr) ?? raw ?? "";
+        const f = formats[addr];
         const isNum = sheet.numbers.has(addr);
+        const display =
+          isNum && f?.num
+            ? formatWithNum(sheet.numbers.get(addr)!, f.num)
+            : (sheet.values.get(addr) ?? raw ?? "");
         const isErr = sheet.errors.has(addr);
         const inSel = rowSelected && col >= loC && col <= hiC;
         const isActive = col === activeCol;
@@ -464,7 +511,8 @@ const GridRow = React.memo(function GridRow({
         const isCon = roles.cons.has(addr);
         const isEditing = col === editingCol;
 
-        let bg = "";
+        // Layering: user fill < model-role tint < selection tint.
+        let bg = f?.fill ? `var(--fill-${f.fill})` : "";
         if (isVar) bg = "var(--role-var-bg)";
         if (isObj) bg = "var(--role-obj-bg)";
         else if (isCon && !isVar) bg = "var(--role-con-bg)";
@@ -477,11 +525,11 @@ const GridRow = React.memo(function GridRow({
               isErr ? "text-crit" : isNum ? "text-right text-ink" : "text-left text-ink-2"
             }`}
             style={{
-              width: CELL_W,
-              minWidth: CELL_W,
-              maxWidth: CELL_W,
               height: CELL_H,
               background: bg || undefined,
+              fontWeight: f?.bold ? 650 : undefined,
+              fontStyle: f?.italic ? "italic" : undefined,
+              textAlign: f?.align,
               boxShadow: isActive
                 ? "inset 0 0 0 2px var(--accent)"
                 : isObj
@@ -517,6 +565,135 @@ const GridRow = React.memo(function GridRow({
     </tr>
   );
 });
+
+const FILLS: { id: CellFill; label: string }[] = [
+  { id: "accent", label: "Teal" },
+  { id: "gray", label: "Gray" },
+  { id: "green", label: "Green" },
+  { id: "amber", label: "Amber" },
+  { id: "magenta", label: "Magenta" },
+];
+
+const NUM_FORMATS: { id: NumFormat; label: string }[] = [
+  { id: "auto", label: "Auto" },
+  { id: "int", label: "1,234" },
+  { id: "2dp", label: "1,234.00" },
+  { id: "usd", label: "$1,234.00" },
+  { id: "pct", label: "12.3%" },
+];
+
+function FormatBar() {
+  const selection = useApp((s) => s.selection);
+  const formats = useApp((s) => s.formats);
+  const applyFormat = useApp((s) => s.applyFormat);
+  const clearFormats = useApp((s) => s.clearFormats);
+
+  const addrs = useMemo(() => expandRefList(selection ?? ""), [selection]);
+  const anchor = addrs[0];
+  const af = anchor ? formats[anchor] : undefined;
+  const disabled = addrs.length === 0;
+
+  const btn = (activeState: boolean) =>
+    `h-6 min-w-6 px-1.5 rounded border text-[12px] leading-none transition-colors disabled:opacity-35 ${
+      activeState
+        ? "border-[var(--accent)] text-accent bg-[var(--accent-soft)]"
+        : "border-hair text-ink-2 hover:text-ink hover:border-baseline"
+    }`;
+
+  return (
+    <div className="flex items-center gap-1.5 px-3 py-1 border-b border-hair bg-surface shrink-0 text-xs">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => applyFormat(addrs, { bold: !af?.bold })}
+        className={btn(!!af?.bold)}
+        title="Bold"
+      >
+        <span className="font-bold">B</span>
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => applyFormat(addrs, { italic: !af?.italic })}
+        className={btn(!!af?.italic)}
+        title="Italic"
+      >
+        <span className="italic font-serif">I</span>
+      </button>
+
+      <span className="w-px h-4 bg-[var(--grid-hair)] mx-0.5" />
+
+      {(["left", "center", "right"] as const).map((a) => (
+        <button
+          key={a}
+          type="button"
+          disabled={disabled}
+          onClick={() => applyFormat(addrs, { align: af?.align === a ? undefined : a })}
+          className={btn(af?.align === a)}
+          title={`Align ${a}`}
+        >
+          {/* inline stroke icons per design system */}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+            {a === "left" && <path d="M4 6h16M4 12h10M4 18h14" />}
+            {a === "center" && <path d="M4 6h16M7 12h10M5 18h14" />}
+            {a === "right" && <path d="M4 6h16M10 12h10M6 18h14" />}
+          </svg>
+        </button>
+      ))}
+
+      <span className="w-px h-4 bg-[var(--grid-hair)] mx-0.5" />
+
+      <span className="text-muted text-[11px]">fill</span>
+      {FILLS.map((fl) => (
+        <button
+          key={fl.id}
+          type="button"
+          disabled={disabled}
+          onClick={() => applyFormat(addrs, { fill: af?.fill === fl.id ? undefined : fl.id })}
+          className={`size-5 rounded border transition-colors disabled:opacity-35 ${
+            af?.fill === fl.id ? "border-[var(--accent)]" : "border-hair hover:border-baseline"
+          }`}
+          style={{ background: `var(--fill-${fl.id})` }}
+          title={`${fl.label} fill`}
+        />
+      ))}
+
+      <span className="w-px h-4 bg-[var(--grid-hair)] mx-0.5" />
+
+      <select
+        disabled={disabled}
+        value={af?.num ?? "auto"}
+        onChange={(e) =>
+          applyFormat(addrs, {
+            num: e.target.value === "auto" ? undefined : (e.target.value as NumFormat),
+          })
+        }
+        className="h-6 bg-surface-2 border border-hair rounded px-1 text-[11px] text-ink outline-none disabled:opacity-35"
+        title="Number format"
+      >
+        {NUM_FORMATS.map((n) => (
+          <option key={n.id} value={n.id}>
+            {n.label}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => clearFormats(addrs)}
+        className="h-6 px-1.5 rounded border border-hair text-[11px] text-muted hover:text-ink hover:border-baseline disabled:opacity-35"
+        title="Clear formatting on selection"
+      >
+        clear
+      </button>
+
+      <span className="ml-auto text-[11px] text-muted hidden xl:inline">
+        formatting applies to the selection · drag column edges to resize
+      </span>
+    </div>
+  );
+}
 
 function FunctionsPopover() {
   const [open, setOpen] = useState(false);
