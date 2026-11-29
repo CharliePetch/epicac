@@ -27,3 +27,17 @@ Output JSON: `ga.improvements` (each strict improvement of the GA best: generati
 - The no-modules glue (`solver_engine_nomod.js`) defines a global `wasm_bindgen`; run it with `vm.runInThisContext`, then `await wasm_bindgen({module_or_path: <wasm bytes>})`.
 - GA is a heuristic: on the 12-dish Thanksgiving example it stalled at 62.9 for 180 generations, then hit the 63.1 optimum at generation 192 (seed 7). Always report HiGHS as the exact answer and the GA curve as the iteration story.
 - For non-knapsack models (raw cells/variables/outputs/problem), build the model JSON the way `public/workers/solver.worker.js` does (`makeEngine`, `solveRust`, `solveLp`) and extend the runner.
+
+## Report UI + brute-force comparison
+`example-thanksgiving-32.json` is a 32-dish, $100 version (4.29 billion possible meals). Each dish has a `cat` (Main/Side/Dessert/Drink) used for the report.
+
+```bash
+cd skills/epicac-solver/scripts
+node epicac_solve.mjs example-thanksgiving-32.json --out result.json   # GA improvements with t_ms + HiGHS exact with ms
+gcc -O3 -march=native -o brute brute.c && ./brute > brute.json          # Gray-code brute force over all 2^32 meals, timed
+node build_report.mjs example-thanksgiving-32.json result.json brute.json ../report.html
+```
+
+`brute.c` has the dish costs and scores baked in (regenerate it for a different menu). `report.html` is self-contained: cost-vs-score scatter, a step-through of every GA improvement, the menu table, and a log-scale timing chart. On the i5-4570 homelab box: GA 109 ms for 600 generations (best 114.6 at 106 ms), HiGHS 73 ms proves 115.4, brute force 7.2 s (115.4, unique).
+
+Pitfall: the GA is not guaranteed optimal. At 32 dishes it ended 0.7% under the exact answer, so always show HiGHS or brute force as ground truth.

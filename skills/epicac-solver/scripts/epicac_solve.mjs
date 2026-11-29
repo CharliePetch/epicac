@@ -39,8 +39,9 @@ const tot = (x) => { const o = engine.evaluate(new Float64Array(x.map(Math.round
 const gaReq = (maxGens) => JSON.stringify({ engine: "ga", problem, x0: [], ga: { pop_size: spec.popSize ?? 40, max_gens: maxGens,
   time_limit_ms: 600000, seed, stagnation_limit: 100000, report_every: 1, keep_top: 1, mutation_rate: 0.1, crossover_rate: 0.8, tolerance: 0, feasibility_tol: 1e-6 } });
 const maxGens = spec.maxGens ?? 60;
-const gens = [];
-engine.solve(gaReq(maxGens), (ev) => { const e = JSON.parse(ev); if (e.type === "gen") gens.push(e); return true; });
+const gens = [], t0 = performance.now();
+engine.solve(gaReq(maxGens), (ev) => { const e = JSON.parse(ev); if (e.type === "gen") { e.t_ms = performance.now() - t0; gens.push(e); } return true; });
+const gaMs = performance.now() - t0;
 if (process.env.DEBUG_GEN) console.error(gens.slice(0,12).map((g)=>JSON.stringify(g)).join("\n"));
 const log = []; let bestSeen = -Infinity;
 for (const g of gens) {
@@ -49,16 +50,17 @@ for (const g of gens) {
     bestSeen = val;
     const r = JSON.parse(engine.solve(gaReq(g.gen), () => true));
     const t = tot(r.x);
-    log.push({ gen: g.gen, ...t, meal: show(r.x), x: r.x.map(Math.round) });
+    log.push({ gen: g.gen, t_ms: +g.t_ms.toFixed(1), ...t, meal: show(r.x), x: r.x.map(Math.round) });
   }
 }
 // ---- exact: HiGHS MIP via the same linear extraction ----
 const lp = ["Maximize", " obj: " + items.map((it, i) => `+ ${it.score} v${i}`).join(" "), "Subject To",
   " c0: " + items.map((it, i) => `+ ${it.cost} v${i}`).join(" ") + ` <= ${spec.budget}`, "Bounds",
   ...items.map((_, i) => ` 0 <= v${i} <= 1`), "Binary", " " + items.map((_, i) => `v${i}`).join(" "), "End"].join("\n");
+const th = performance.now();
 const sol = highs.solve(lp, { output_flag: false });
 const xs = items.map((_, i) => Math.round(Object.values(sol.Columns).find((c) => c.Name === `v${i}`)?.Primal ?? 0));
-const exact = { status: sol.Status, ...tot(xs), meal: show(xs), x: xs };
-const res = { title: spec.title, budget: spec.budget, seed, ga: { generations: gens.length, improvements: log }, exact };
+const exact = { status: sol.Status, ms: +(performance.now() - th).toFixed(1), ...tot(xs), meal: show(xs), x: xs };
+const res = { title: spec.title, budget: spec.budget, seed, ga: { generations: gens.length, total_ms: +gaMs.toFixed(1), pop_size: spec.popSize ?? 40, improvements: log }, exact };
 if (outPath) fs.writeFileSync(outPath, JSON.stringify(res, null, 1));
 console.log(JSON.stringify(res, null, 1));

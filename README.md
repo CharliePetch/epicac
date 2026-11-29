@@ -65,7 +65,7 @@ inputs, score, cost) and proves the optimum with HiGHS:
 node skills/epicac-solver/scripts/epicac_solve.mjs skills/epicac-solver/scripts/example-thanksgiving.json
 ```
 
-The folder also has a `SKILL.md`, so an AI agent can use it as a skill.
+It also builds an HTML report (scatter, GA progression, brute-force timing comparison) and includes a C brute-force checker; see `SKILL.md`. The folder has a `SKILL.md`, so an AI agent can use it as a skill.
 
 ## Deploying to Vercel
 

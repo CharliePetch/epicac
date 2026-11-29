@@ -1,0 +1,200 @@
+{
+ "title": "Thanksgiving, $100, 32 dishes",
+ "budget": 100,
+ "items": [
+  {
+   "name": "Turkey",
+   "cost": 28,
+   "score": 9.1,
+   "cat": "Main"
+  },
+  {
+   "name": "Ham",
+   "cost": 24,
+   "score": 7.2,
+   "cat": "Main"
+  },
+  {
+   "name": "Stuffing",
+   "cost": 6,
+   "score": 8.6,
+   "cat": "Side"
+  },
+  {
+   "name": "Mashed potatoes",
+   "cost": 7,
+   "score": 9.0,
+   "cat": "Side"
+  },
+  {
+   "name": "Gravy",
+   "cost": 3,
+   "score": 8.4,
+   "cat": "Side"
+  },
+  {
+   "name": "Cranberry sauce",
+   "cost": 3,
+   "score": 5.8,
+   "cat": "Side"
+  },
+  {
+   "name": "Green bean casserole",
+   "cost": 8,
+   "score": 6.9,
+   "cat": "Side"
+  },
+  {
+   "name": "Mac and cheese",
+   "cost": 9,
+   "score": 8.2,
+   "cat": "Side"
+  },
+  {
+   "name": "Rolls",
+   "cost": 5,
+   "score": 7.8,
+   "cat": "Side"
+  },
+  {
+   "name": "Sweet potato casserole",
+   "cost": 8,
+   "score": 6.1,
+   "cat": "Side"
+  },
+  {
+   "name": "Pumpkin pie",
+   "cost": 12,
+   "score": 7.9,
+   "cat": "Dessert"
+  },
+  {
+   "name": "Apple pie",
+   "cost": 14,
+   "score": 7.4,
+   "cat": "Dessert"
+  },
+  {
+   "name": "Prime rib",
+   "cost": 45,
+   "score": 8.8,
+   "cat": "Main"
+  },
+  {
+   "name": "Roast chicken",
+   "cost": 14,
+   "score": 6.4,
+   "cat": "Main"
+  },
+  {
+   "name": "Tofurky",
+   "cost": 16,
+   "score": 3.2,
+   "cat": "Main"
+  },
+  {
+   "name": "Brussels sprouts",
+   "cost": 7,
+   "score": 5.9,
+   "cat": "Side"
+  },
+  {
+   "name": "Corn pudding",
+   "cost": 6,
+   "score": 6.6,
+   "cat": "Side"
+  },
+  {
+   "name": "Cornbread",
+   "cost": 5,
+   "score": 7.0,
+   "cat": "Side"
+  },
+  {
+   "name": "Collard greens",
+   "cost": 6,
+   "score": 5.2,
+   "cat": "Side"
+  },
+  {
+   "name": "Creamed spinach",
+   "cost": 7,
+   "score": 5.5,
+   "cat": "Side"
+  },
+  {
+   "name": "Roasted carrots",
+   "cost": 5,
+   "score": 5.4,
+   "cat": "Side"
+  },
+  {
+   "name": "Caesar salad",
+   "cost": 8,
+   "score": 4.6,
+   "cat": "Side"
+  },
+  {
+   "name": "Wild rice pilaf",
+   "cost": 7,
+   "score": 5.1,
+   "cat": "Side"
+  },
+  {
+   "name": "Deviled eggs",
+   "cost": 6,
+   "score": 7.3,
+   "cat": "Side"
+  },
+  {
+   "name": "Charcuterie board",
+   "cost": 22,
+   "score": 7.6,
+   "cat": "Side"
+  },
+  {
+   "name": "Pecan pie",
+   "cost": 13,
+   "score": 8.3,
+   "cat": "Dessert"
+  },
+  {
+   "name": "Cheesecake",
+   "cost": 16,
+   "score": 8.0,
+   "cat": "Dessert"
+  },
+  {
+   "name": "Chocolate cake",
+   "cost": 15,
+   "score": 7.5,
+   "cat": "Dessert"
+  },
+  {
+   "name": "Ice cream",
+   "cost": 6,
+   "score": 6.8,
+   "cat": "Dessert"
+  },
+  {
+   "name": "Sparkling cider",
+   "cost": 8,
+   "score": 6.2,
+   "cat": "Drink"
+  },
+  {
+   "name": "Wine",
+   "cost": 18,
+   "score": 7.1,
+   "cat": "Drink"
+  },
+  {
+   "name": "Hot cocoa",
+   "cost": 4,
+   "score": 5.9,
+   "cat": "Drink"
+  }
+ ],
+ "maxGens": 600,
+ "popSize": 60
+}

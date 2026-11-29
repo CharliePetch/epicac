@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPICAC: the best Thanksgiving dinner</title>
+<style>
+:root{--bg:#fdfdfc;--fg:#1a1a1a;--muted:#6b7075;--accent:#0f766e;--soft:#0f766e14;--amber:#b45309;--border:#e7e5e0;--card:#fff;--c-Main:#b45309;--c-Side:#0f766e;--c-Dessert:#9333ea;--c-Drink:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#121615;--fg:#ececea;--muted:#9aa09d;--accent:#2dd4bf;--soft:#2dd4bf1a;--amber:#f59e0b;--border:#2a312f;--card:#1a1f1e;--c-Main:#f59e0b;--c-Side:#2dd4bf;--c-Dessert:#c084fc;--c-Drink:#60a5fa}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 10px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 18px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}.card b{display:block;font-size:24px;letter-spacing:-.01em}.card span{color:var(--muted);font-size:13px}
+.card.hl{border-color:var(--accent);background:var(--soft)}svg{width:100%;height:auto;display:block;overflow:visible}svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.ctl{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.step{font-size:14px}.step em{font-style:normal;color:var(--accent);font-weight:600}.add{color:var(--accent)}.rm{color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.grid h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.chip{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;margin:3px 0;border-radius:6px;border:1px solid var(--border);font-size:13px;transition:.2s}
+.chip i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.chip.on{background:var(--soft);border-color:var(--accent);font-weight:600}.chip.on i{color:var(--accent)}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}.leg s{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;text-decoration:none}
+.note{color:var(--muted);font-size:13px;margin-top:8px}
+</style></head><body><main>
+<h1>The best Thanksgiving dinner $<span id="bud"></span> can buy</h1>
+<p class="sub" id="sub"></p>
+<div class="cards" id="cards"></div>
+<h2>Every dish: cost vs. how much the family likes it</h2><div class="panel"><div id="scatter"></div><div class="leg" id="leg"></div></div>
+<h2>Watching the genetic algorithm learn</h2>
+<div class="panel"><div class="ctl"><button id="play">Play</button><input id="sl" type="range" min="0" value="0"><span class="step" id="stepinfo"></span></div>
+<div id="prog"></div><div class="note" id="diff"></div></div>
+<h2>The menu (highlighted = in the meal at this step)</h2><div class="panel"><div class="grid" id="menu"></div></div>
+<h2>Time to an answer (log scale)</h2><div class="panel"><div id="times"></div><div class="note" id="tnote"></div></div>
+</main><script>
+const D=/*DATA*/null,P=D.problem,R=D.result,B=D.brute,items=P.items,cats=["Main","Side","Dessert","Drink"];
+const $=id=>document.getElementById(id),col=c=>`var(--c-${c})`,fmt=n=>n<1000?n.toFixed(n<10?1:0)+" ms":n<60000?(n/1000).toFixed(1)+" s":n<3.6e6?(n/6e4).toFixed(1)+" min":n<8.64e7?(n/3.6e6).toFixed(1)+" h":n<3.15e10?(n/8.64e7).toFixed(1)+" days":(n/3.15e10).toFixed(1)+" years";
+const steps=R.ga.improvements,ex=R.exact,gaFinal=steps[steps.length-1];
+$("bud").textContent=P.budget;$("sub").textContent=`${items.length} dishes, ${B.combos.toLocaleString()} possible meals, each dish bought or skipped. Maximize the family's total score without going over budget.`;
+$("cards").innerHTML=[
+ [`${gaFinal.score}`,`Genetic algorithm: ${gaFinal.t_ms<1?"":Math.round(gaFinal.t_ms)+" ms to its best, "}${(gaFinal.score/ex.score*100).toFixed(1)}% of optimal`,0],
+ [`${ex.score}`,`Exact (HiGHS): proven optimum in ${fmt(ex.ms)}`,1],
+ [fmt(B.ms),`Brute force: checked all ${(B.combos/1e9).toFixed(2)} billion meals, found the same ${B.best_score}`,0],
+ [`${(B.ms/ex.ms).toFixed(0)}x / ${(B.ms/R.ga.total_ms).toFixed(0)}x`,`faster than brute force (exact / GA, full ${R.ga.generations} gens)`,0]
+].map(([a,b,h])=>`<div class="card ${h?"hl":""}"><b>${a}</b><span>${b}</span></div>`).join("");
+// scatter
+(()=>{const W=900,H=380,m={l:44,r:14,t:10,b:36},mx=Math.max(...items.map(i=>i.cost))*1.05,my=10;
+ const x=v=>m.l+v/mx*(W-m.l-m.r),y=v=>H-m.b-v/my*(H-m.t-m.b);let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(let v=0;v<=10;v+=2)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ for(let v=0;v<=mx;v+=10)s+=`<text x="${x(v)}" y="${H-m.b+16}" text-anchor="middle">$${v}</text>`;
+ s+=`<text x="${(W+m.l)/2}" y="${H-4}" text-anchor="middle">cost</text><text transform="translate(12 ${H/2}) rotate(-90)" text-anchor="middle">family score (1-10)</text>`;
+ items.forEach((it,i)=>{s+=`<circle id="pt${i}" cx="${x(it.cost)}" cy="${y(it.score)}" r="6" fill="${col(it.cat)}" fill-opacity=".35" stroke="${col(it.cat)}"><title>${it.name}: $${it.cost}, ${it.score}</title></circle>`});
+ const lab=items.map((it,i)=>({it,i})).filter(({it})=>it.cost>=22||it.score>=9||it.score<=3.3);
+ lab.forEach(({it},n)=>{const left=x(it.cost)>W-120,dy=it.name=="Charcuterie board"?-9:it.name=="Ham"?16:4;s+=`<text x="${x(it.cost)+(left?-9:9)}" y="${y(it.score)+dy}" text-anchor="${left?"end":"start"}">${it.name}</text>`});
+ $("scatter").innerHTML=s+"</svg>";
+ $("leg").innerHTML=cats.map(c=>`<span><s style="background:${col(c)}"></s>${c}</span>`).join("")+`<span>solid, ringed = in the meal at the selected step</span>`})();
+// progression
+const tmax=Math.max(B.ms*1.3,10),tmin=Math.min(steps[0].t_ms,1)*0.5||0.5;let cur=0;
+(()=>{const W=900,H=300,m={l:44,r:14,t:12,b:36},smin=Math.floor(steps[0].score/10)*10-5,smax=Math.ceil(ex.score)+3;
+ const x=t=>m.l+(Math.log10(Math.max(t,tmin))-Math.log10(tmin))/(Math.log10(tmax)-Math.log10(tmin))*(W-m.l-m.r),y=v=>H-m.b-(v-smin)/(smax-smin)*(H-m.t-m.b);
+ let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ for(let v=Math.ceil(smin/10)*10;v<=smax;v+=10)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ [1,10,100,1000,1e4].filter(t=>t>=tmin&&t<=tmax).forEach(t=>s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--border)"/><text x="${x(t)}" y="${H-m.b+16}" text-anchor="middle">${fmt(t)}</text>`);
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(ex.score)}" y2="${y(ex.score)}" stroke="var(--amber)" stroke-dasharray="5 4"/><text x="${W-m.r}" y="${y(ex.score)-6}" text-anchor="end" style="fill:var(--amber)">proven optimum ${ex.score}</text>`;
+ let d=`M${x(steps[0].t_ms)},${y(steps[0].score)}`;steps.forEach((st,i)=>{if(i)d+=`H${x(st.t_ms)}V${y(st.score)}`});d+=`H${x(R.ga.total_ms)}`;
+ s+=`<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+ steps.forEach((st,i)=>s+=`<circle class="sp" data-i="${i}" cx="${x(st.t_ms)}" cy="${y(st.score)}" r="5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" style="cursor:pointer"/>`);
+ s+=`<line x1="${x(B.ms)}" x2="${x(B.ms)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${x(B.ms)-6}" y="${m.t+26}" text-anchor="end">brute force finishes: ${fmt(B.ms)}</text>`;
+ s+=`<text x="${(W+m.l)/2}" y="${H-3}" text-anchor="middle">time since the search started</text><text transform="translate(12 ${H/2}) rotate(-90)" text-anchor="middle">best family score so far</text></svg>`;
+ $("prog").innerHTML=s;document.querySelectorAll(".sp").forEach(c=>c.onclick=()=>show(+c.dataset.i))})();
+// menu
+$("menu").innerHTML=cats.map(c=>`<div><h3>${c}s</h3>${items.map((it,i)=>it.cat===c?`<div class="chip" id="ch${i}"><span>${it.name}</span><i>$${it.cost} · ${it.score}</i></div>`:"").join("")}</div>`).join("");
+// times
+(()=>{const W=900,rows=[["Genetic algorithm (full run)",R.ga.total_ms,"var(--accent)"],["Exact solver (HiGHS)",ex.ms,"var(--accent)"],[`Brute force, ${items.length} dishes (measured)`,B.ms,"var(--amber)"]];
+ const per=B.ms/B.combos,ext=[40,50].map(n=>[`Brute force, ${n} dishes (extrapolated)`,per*2**n,"var(--amber)"]);const all=rows.concat(ext),lo=Math.log10(Math.min(...all.map(r=>r[1]))*.5),hi=Math.log10(Math.max(...all.map(r=>r[1]))*1.4);
+ let s=`<svg viewBox="0 0 ${W} ${all.length*38+4}">`;all.forEach(([n,v,c],i)=>{const w=(Math.log10(v)-lo)/(hi-lo)*(W-330);s+=`<text x="0" y="${i*38+22}" style="fill:var(--fg);font-size:13px">${n}</text><rect x="260" y="${i*38+6}" width="${w}" height="22" rx="4" fill="${c}" ${n.includes("extra")?'fill-opacity=".4"':""}/><text x="${266+w}" y="${i*38+22}" style="fill:var(--fg);font-size:13px">${fmt(v)}</text>`});
+ $("times").innerHTML=s+"</svg>";$("tnote").textContent=`Brute force here is one thread of compiled C on this homelab box (i5-4570), about ${(per*1e6).toFixed(2)} ns per meal. Each extra dish doubles it. The GA and HiGHS timings are the same WASM engines epicac.app ships.`})();
+// stepping
+const prev=i=>i?new Set(steps[i-1].x.map((v,k)=>v?k:-1)):new Set();
+function show(i){cur=i;const st=steps[i],on=new Set(st.x.map((v,k)=>v?k:-1)),pv=prev(i);
+ items.forEach((it,k)=>{const a=on.has(k);const p=$("pt"+k);p.setAttribute("fill-opacity",a?1:.18);p.setAttribute("r",a?7:5);p.setAttribute("stroke-width",a?2.5:1);$("ch"+k).classList.toggle("on",a)});
+ document.querySelectorAll(".sp").forEach(c=>c.setAttribute("fill",+c.dataset.i===i?"var(--accent)":"var(--bg)"));
+ $("sl").value=i;$("stepinfo").innerHTML=`Step ${i+1}/${steps.length} · gen <em>${st.gen}</em> · ${fmt(st.t_ms)} · score <em>${st.score}</em> · cost <em>$${st.cost}</em>`;
+ const ad=[...on].filter(k=>k>=0&&!pv.has(k)).map(k=>items[k].name),rm=[...pv].filter(k=>k>=0&&!on.has(k)).map(k=>items[k].name);
+ $("diff").innerHTML=i?`<span class="add">+ ${ad.join(", ")||"nothing"}</span> &nbsp; <span class="rm">− ${rm.join(", ")||"nothing"}</span>`:`Starting meal: ${[...on].filter(k=>k>=0).map(k=>items[k].name).join(", ")}`}
+$("sl").max=steps.length-1;$("sl").oninput=e=>show(+e.target.value);
+let tm=null;$("play").onclick=()=>{if(tm){clearInterval(tm);tm=null;$("play").textContent="Play";return}$("play").textContent="Pause";if(cur>=steps.length-1)show(0);tm=setInterval(()=>{if(cur>=steps.length-1){clearInterval(tm);tm=null;$("play").textContent="Play";return}show(cur+1)},900)};
+show(steps.length-1);
+</script></body></html>
