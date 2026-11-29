@@ -1,0 +1,29 @@
+---
+name: epicac-solver
+description: Use when solving a knapsack/budget optimization. Runs EPICAC's real WASM engines in Node.
+---
+
+# EPICAC solver (headless)
+
+EPICAC (github.com/CharliePetch/epicac, live at epicac.app) is Charlie's browser spreadsheet solver: Rust GA + GRG engines and HiGHS (LP/MIP), all WASM. The repo ships the compiled WASM in `public/`, so Node can drive the same engines with no browser, cargo or npm install.
+
+## Setup
+- This folder lives inside the EPICAC repo, so the runner finds `public/` on its own (override with `--epicac <path>`). Node >= 20 is enough; no `npm install`, cargo or browser needed.
+- Runner: `scripts/epicac_solve.mjs`. To use it as an agent skill, copy or symlink this folder into your agent's skills directory.
+
+## Run
+`node skills/epicac-solver/scripts/epicac_solve.mjs skills/epicac-solver/scripts/example-thanksgiving.json`
+
+Options: `[--seed 7] [--out result.json] [--epicac <repo root>]`.
+
+Knapsack-mode `problem.json`: `{"title","budget","items":[{"name","cost","score"}],"popSize":40,"maxGens":400}`. It maximizes sum(score*take) subject to sum(cost*take) <= budget, take binary.
+
+Output JSON: `ga.improvements` (each strict improvement of the GA best: generation, score, cost, chosen items, 0/1 vector) and `exact` (HiGHS proven optimum).
+
+## How it works / pitfalls
+- GA `gen` events carry only the best objective, not the inputs. The runner replays the same seed with `max_gens=g` to recover x at each improving generation. This relies on the seed being deterministic and on `time_limit_ms` / `stagnation_limit` being set huge so the run is not cut short.
+- GA events report `best` in sheet units (positive for Max), not sign-flipped. Feasible means `bestViolation <= 1e-9`.
+- `highs.js` is CommonJS-flavoured: load it with `new Function('require','__dirname','__filename', src + ';return Module;')` and pass `createRequire(import.meta.url)`; a bare ESM import fails on `require`.
+- The no-modules glue (`solver_engine_nomod.js`) defines a global `wasm_bindgen`; run it with `vm.runInThisContext`, then `await wasm_bindgen({module_or_path: <wasm bytes>})`.
+- GA is a heuristic: on the 12-dish Thanksgiving example it stalled at 62.9 for 180 generations, then hit the 63.1 optimum at generation 192 (seed 7). Always report HiGHS as the exact answer and the GA curve as the iteration story.
+- For non-knapsack models (raw cells/variables/outputs/problem), build the model JSON the way `public/workers/solver.worker.js` does (`makeEngine`, `solveRust`, `solveLp`) and extend the runner.

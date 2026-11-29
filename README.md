@@ -55,6 +55,18 @@ The solver worker (`public/workers/solver.worker.js`) is a classic worker that l
 Rust engine (no-modules WASM glue) and HiGHS via `importScripts`. HiGHS artifacts are copied
 from `node_modules/highs/build/` into `public/highs/`.
 
+## Headless solving (agent skill)
+
+`skills/epicac-solver/` runs the same WASM engines from Node, with no browser. It solves a
+knapsack/budget problem with the Evolutionary engine (logging every improvement: generation,
+inputs, score, cost) and proves the optimum with HiGHS:
+
+```bash
+node skills/epicac-solver/scripts/epicac_solve.mjs skills/epicac-solver/scripts/example-thanksgiving.json
+```
+
+The folder also has a `SKILL.md`, so an AI agent can use it as a skill.
+
 ## Deploying to Vercel
 
 `next build` produces a fully static site — no serverless functions, nothing to configure:
