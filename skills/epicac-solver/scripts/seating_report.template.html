@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EPICAC: Thanksgiving seating</title>
+<style>
+:root{--bg:#fdfdfc;--fg:#1a1a1a;--muted:#6b7075;--accent:#0f766e;--soft:#0f766e14;--amber:#b45309;--border:#e7e5e0;--card:#fff;--bad:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#121615;--fg:#ececea;--muted:#9aa09d;--accent:#2dd4bf;--soft:#2dd4bf1a;--amber:#f59e0b;--border:#2a312f;--card:#1a1f1e;--bad:#f87171}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:30px 0 10px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 18px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}.card b{display:block;font-size:24px;letter-spacing:-.01em}.card span{color:var(--muted);font-size:13px}.card.hl{border-color:var(--accent);background:var(--soft)}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+svg{width:100%;height:auto;display:block;overflow:visible}svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.flow div{flex:1;min-width:150px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card);font-size:13px}.flow div b{display:block;color:var(--accent);margin-bottom:2px}.flow i{align-self:center;color:var(--muted);font-style:normal}
+.ctl{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.ctl input{flex:1;min-width:160px;accent-color:var(--accent)}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer}
+.step em{font-style:normal;color:var(--accent);font-weight:600}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-top:10px}.tb{border:1px solid var(--border);border-radius:10px;padding:10px 12px}.tb h3{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.g{padding:2px 0;font-size:14px}.pairs{font-size:12px;color:var(--muted);margin-top:6px}.pairs .p{color:var(--accent)}.pairs .n{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid var(--border)}th{color:var(--muted);font-weight:600}td.w{font-variant-numeric:tabular-nums;font-weight:600}
+.note{color:var(--muted);font-size:13px;margin-top:8px}.brief{white-space:pre-wrap;font-size:13px;color:var(--muted);max-height:190px;overflow:auto}
+</style></head><body><main>
+<h1>Seating 24 Thanksgiving guests at 4 tables</h1>
+<p class="sub" id="sub"></p>
+<h2>How it works</h2>
+<div class="flow"><div><b>1. Plain-English brief</b>what the host knows about everyone</div><i>→</i><div><b>2. LLM extracts the model</b>a score for each pair, plus two hard rules</div><i>→</i><div><b>3. EPICAC solves it</b>Rust genetic algorithm and HiGHS exact solver</div><i>→</i><div><b>4. Check</b>exhaustive search over every seating</div></div>
+<div class="cards" id="cards" style="margin-top:14px"></div>
+<h2>What the LLM pulled out of the brief</h2>
+<div class="panel"><div class="brief" id="brief"></div><table id="pairs" style="margin-top:10px"></table><div class="note" id="pnote"></div></div>
+<h2>Watching the genetic algorithm learn</h2>
+<div class="panel"><div class="ctl"><button id="play">Play</button><input id="sl" type="range" min="0" value="0"><span class="step" id="stepinfo"></span></div><div id="prog"></div>
+<div class="tables" id="tables"></div></div>
+<h2>Time to an answer (log scale)</h2><div class="panel"><div id="times"></div><div class="note" id="tnote"></div></div>
+</main><script>
+const D=/*DATA*/null,R=D.result,B=D.brute,S=D.spec,$=id=>document.getElementById(id);
+const fmt=n=>n<1000?n.toFixed(n<10?1:0)+" ms":n<60000?(n/1000).toFixed(1)+" s":n<3.6e6?(n/6e4).toFixed(1)+" min":n<8.64e7?(n/3.6e6).toFixed(1)+" h":(n/8.64e7).toFixed(1)+" days";
+const W={};S.pairs.forEach(([a,b,w,r])=>{W[a+"|"+b]=[w,r];W[b+"|"+a]=[w,r]});
+const steps=R.ga.improvements,ex=R.exact,last=steps[steps.length-1],opt=B.best;
+$("sub").textContent=`Each pair of guests has a score from -10 (keep them apart) to +10 (seat them together). Maximize the total score of people who share a table. Rick and Dana must be apart; Ruth and Walt must be together.`;
+$("cards").innerHTML=[
+ [R.random.mean,`Random seating, average (${R.random.best} best of ${R.random.samples.toLocaleString()} tries)`,0],
+ [R.greedy.viol?"fails":R.greedy.score,`Greedy, seat one guest at a time${R.greedy.viol?` (breaks a hard rule; scores ${R.greedy.score})`:""}`,0],
+ [last.score,`EPICAC genetic algorithm: ${fmt(R.ga.total_ms)}, ${Math.round(last.score/opt*100)}% of the best`,0],
+ [ex.score,`EPICAC exact solver: ${fmt(ex.ms)}, proven optimal`,1],
+ [fmt(B.ms),`Brute force: ${B.partitions.toLocaleString()} seatings, same ${B.best} (${B.ties==1?"only one seating scores this":B.ties+" seatings tie"})`,0]].map(([a,b,h])=>`<div class="card ${h?"hl":""}"><b>${a}</b><span>${b}</span></div>`).join("");
+$("brief").textContent=D.brief;
+const topPairs=[...S.pairs].sort((a,b)=>Math.abs(b[2])-Math.abs(a[2])).slice(0,8);
+$("pairs").innerHTML="<tr><th>Pair</th><th>Score</th><th>Why (from the brief)</th></tr>"+topPairs.map(([a,b,w,r])=>`<tr><td>${a} &amp; ${b}</td><td class="w" style="color:var(--${w<0?"bad":"accent"})">${w>0?"+":""}${w}</td><td>${r}</td></tr>`).join("");
+$("pnote").textContent=`${S.pairs.length} scored pairs in total (all other pairs are 0), plus: ${S.must_apart.map(p=>p.join(" and ")+" apart").concat(S.must_together.map(p=>p.join(" and ")+" together")).join("; ")}.`;
+const tmax=B.ms*1.3,tmin=Math.min(steps[0].t_ms,1)*.5;let cur=0;
+(()=>{const Wd=900,H=300,m={l:44,r:14,t:12,b:36},smin=Math.min(0,Math.floor(steps[0].score/20)*20),smax=Math.ceil(opt/20)*20+10;
+ const x=t=>m.l+(Math.log10(Math.max(t,tmin))-Math.log10(tmin))/(Math.log10(tmax)-Math.log10(tmin))*(Wd-m.l-m.r),y=v=>H-m.b-(v-smin)/(smax-smin)*(H-m.t-m.b);
+ let s=`<svg viewBox="0 0 ${Wd} ${H}">`;for(let v=smin;v<=smax;v+=40)s+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ [1,10,100,1000,10000].filter(t=>t>=tmin&&t<=tmax).forEach(t=>s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--border)"/><text x="${x(t)}" y="${H-m.b+16}" text-anchor="middle">${fmt(t)}</text>`);
+ const hl=(v,c,l,dy,dash)=>`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="${dash}"/><text x="${Wd-m.r}" y="${y(v)+dy}" text-anchor="end" style="fill:${c}">${l}</text>`;
+ s+=hl(opt,"var(--amber)",`proven optimum ${opt}`,-6,"5 4")+hl(R.random.mean,"var(--muted)",`random seating ${R.random.mean}`,-6,"2 3");
+ let d=`M${x(steps[0].t_ms)},${y(steps[0].score)}`;steps.forEach((st,i)=>{if(i)d+=`H${x(st.t_ms)}V${y(st.score)}`});d+=`H${x(R.ga.total_ms)}`;
+ s+=`<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;steps.forEach((st,i)=>s+=`<circle class="sp" data-i="${i}" cx="${x(st.t_ms)}" cy="${y(st.score)}" r="5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" style="cursor:pointer"/>`);
+ s+=`<text x="${(Wd+m.l)/2}" y="${H-3}" text-anchor="middle">time since the search started</text><text transform="translate(12 ${H/2}) rotate(-90)" text-anchor="middle">best total score so far</text></svg>`;
+ $("prog").innerHTML=s;document.querySelectorAll(".sp").forEach(c=>c.onclick=()=>show(+c.dataset.i))})();
+function tbl(tabs){return tabs.map((t,k)=>{let tot=0,det=[];for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const e=W[t[i]+"|"+t[j]];if(e){tot+=e[0]}}
+ const bad=(S.must_apart.some(([a,b])=>t.includes(a)&&t.includes(b)))?` <span style="color:var(--bad)">(rule broken)</span>`:"";
+ return `<div class="tb"><h3><span>Table ${k+1}</span><span>${tot>0?"+":""}${tot}</span></h3>${t.map(g=>`<div class="g">${g}</div>`).join("")}${bad}</div>`}).join("")}
+function show(i){cur=i;const st=steps[i];document.querySelectorAll(".sp").forEach(c=>c.setAttribute("fill",+c.dataset.i===i?"var(--accent)":"var(--bg)"));$("sl").value=i;
+ $("stepinfo").innerHTML=`Step ${i+1}/${steps.length} · gen <em>${st.gen}</em> · ${fmt(st.t_ms)} · score <em>${st.score}</em>`;$("tables").innerHTML=tbl(st.tables)}
+$("sl").max=steps.length-1;$("sl").oninput=e=>show(+e.target.value);
+let tm=null;$("play").onclick=()=>{if(tm){clearInterval(tm);tm=null;$("play").textContent="Play";return}$("play").textContent="Pause";if(cur>=steps.length-1)show(0);tm=setInterval(()=>{if(cur>=steps.length-1){clearInterval(tm);tm=null;$("play").textContent="Play";return}show(cur+1)},900)};
+(()=>{const Wd=900,per=B.ms/B.partitions,rows=[["EPICAC genetic algorithm",R.ga.total_ms,"var(--accent)"],["EPICAC exact solver (HiGHS)",ex.ms,"var(--accent)"],["Brute force, 24 guests (measured, 4 threads)",B.ms,"var(--amber)"],["Brute force, 28 guests (extrapolated)",per*B.partitions*(D.scale28),"var(--amber)"],["Brute force, 32 guests (extrapolated)",per*B.partitions*(D.scale32),"var(--amber)"]];
+ const lo=Math.log10(Math.min(...rows.map(r=>r[1]))*.5),hi=Math.log10(Math.max(...rows.map(r=>r[1]))*1.5);let s=`<svg viewBox="0 0 ${Wd} ${rows.length*38+4}">`;
+ rows.forEach(([n,v,c],i)=>{const w=(Math.log10(v)-lo)/(hi-lo)*(Wd-400);s+=`<text x="0" y="${i*38+22}" style="fill:var(--fg);font-size:13px">${n}</text><rect x="300" y="${i*38+6}" width="${w}" height="22" rx="4" fill="${c}" ${n.includes("extra")?'fill-opacity=".4"':""}/><text x="${306+w}" y="${i*38+22}" style="fill:var(--fg);font-size:13px">${fmt(v)}</text>`});
+ $("times").innerHTML=s+"</svg>";$("tnote").textContent=`Brute force counts each distinct seating once (the tables are interchangeable). Extrapolations assume the same speed per seating; 28 guests = 4 tables of 7, 32 = 4 tables of 8.`})();
+show(steps.length-1);
+</script></body></html>

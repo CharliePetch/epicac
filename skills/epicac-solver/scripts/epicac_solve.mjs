@@ -48,7 +48,7 @@ for (const g of gens) {
   const feasible = g.bestViolation <= 1e-9, val = g.best; // event reports the objective in sheet units
   if (feasible && val > bestSeen + 1e-9) {
     bestSeen = val;
-    const r = JSON.parse(engine.solve(gaReq(g.gen), () => true));
+    const r = JSON.parse(engine.solve(gaReq(maxGens), (ev) => { const e = JSON.parse(ev); return !(e.type === "gen" && e.gen >= g.gen); })); /* same seed + same max_gens => same trajectory; cancel at gen g */
     const t = tot(r.x);
     log.push({ gen: g.gen, t_ms: +g.t_ms.toFixed(1), ...t, meal: show(r.x), x: r.x.map(Math.round) });
   }

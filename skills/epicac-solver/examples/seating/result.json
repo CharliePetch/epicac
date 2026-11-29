@@ -1,0 +1,519 @@
+{
+ "title": "Thanksgiving seating",
+ "guests": 24,
+ "tables": 4,
+ "size": 6,
+ "random": {
+  "samples": 200000,
+  "feasible": 34016,
+  "mean": 57.2,
+  "best": 158,
+  "ms": 425
+ },
+ "greedy": {
+  "score": 82,
+  "viol": 1,
+  "tables": [
+   [
+    "Rick",
+    "Mike",
+    "Priya",
+    "Ava",
+    "Gus",
+    "Sam"
+   ],
+   [
+    "Dana",
+    "Leo",
+    "Joan",
+    "Tessa",
+    "Ben",
+    "Nora"
+   ],
+   [
+    "Ruth",
+    "Frank",
+    "Jordan",
+    "Chloe",
+    "Hank",
+    "Theo"
+   ],
+   [
+    "Walt",
+    "Marge",
+    "Lucy",
+    "Omar",
+    "Elena",
+    "Mia"
+   ]
+  ]
+ },
+ "ga": {
+  "generations": 3000,
+  "total_ms": 8028.8,
+  "pop_size": 400,
+  "improvements": [
+   {
+    "evBest": 108,
+    "evViol": 0,
+    "gen": 5,
+    "t_ms": 30.3,
+    "score": 108,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan",
+      "Elena"
+     ],
+     [
+      "Rick",
+      "Priya",
+      "Marge",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Frank",
+      "Gus",
+      "Ben",
+      "Hank",
+      "Omar",
+      "Theo"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Chloe",
+      "Mia"
+     ]
+    ]
+   },
+   {
+    "evBest": 121,
+    "evViol": 0,
+    "gen": 13,
+    "t_ms": 54.2,
+    "score": 121,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan",
+      "Elena"
+     ],
+     [
+      "Rick",
+      "Priya",
+      "Joan",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Frank",
+      "Gus",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Theo"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Marge",
+      "Hank",
+      "Mia"
+     ]
+    ]
+   },
+   {
+    "evBest": 123,
+    "evViol": 0,
+    "gen": 17,
+    "t_ms": 65.4,
+    "score": 123,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan",
+      "Elena"
+     ],
+     [
+      "Rick",
+      "Priya",
+      "Marge",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Frank",
+      "Gus",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Theo"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Hank",
+      "Mia"
+     ]
+    ]
+   },
+   {
+    "evBest": 128,
+    "evViol": 0,
+    "gen": 28,
+    "t_ms": 95.1,
+    "score": 128,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Priya",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan"
+     ],
+     [
+      "Rick",
+      "Marge",
+      "Sam",
+      "Nora",
+      "Lucy",
+      "Elena"
+     ],
+     [
+      "Frank",
+      "Gus",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Theo"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Hank",
+      "Mia"
+     ]
+    ]
+   },
+   {
+    "evBest": 131,
+    "evViol": 0,
+    "gen": 49,
+    "t_ms": 150.8,
+    "score": 131,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Priya",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Elena"
+     ],
+     [
+      "Rick",
+      "Jordan",
+      "Marge",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Frank",
+      "Gus",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Theo"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Hank",
+      "Mia"
+     ]
+    ]
+   },
+   {
+    "evBest": 139,
+    "evViol": 0,
+    "gen": 53,
+    "t_ms": 161.2,
+    "score": 139,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Priya",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan"
+     ],
+     [
+      "Rick",
+      "Frank",
+      "Marge",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Gus",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Elena",
+      "Theo"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Hank",
+      "Mia"
+     ]
+    ]
+   },
+   {
+    "evBest": 143,
+    "evViol": 0,
+    "gen": 59,
+    "t_ms": 177.4,
+    "score": 143,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Priya",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan"
+     ],
+     [
+      "Rick",
+      "Frank",
+      "Marge",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Gus",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Theo",
+      "Mia"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Hank",
+      "Elena"
+     ]
+    ]
+   },
+   {
+    "evBest": 158,
+    "evViol": 0,
+    "gen": 61,
+    "t_ms": 182.8,
+    "score": 158,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Priya",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan"
+     ],
+     [
+      "Rick",
+      "Frank",
+      "Gus",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Marge",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Elena",
+      "Theo"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Hank",
+      "Mia"
+     ]
+    ]
+   },
+   {
+    "evBest": 162,
+    "evViol": 0,
+    "gen": 63,
+    "t_ms": 188.1,
+    "score": 162,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Priya",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan"
+     ],
+     [
+      "Rick",
+      "Frank",
+      "Gus",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Marge",
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Theo",
+      "Mia"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Hank",
+      "Elena"
+     ]
+    ]
+   },
+   {
+    "evBest": 182,
+    "evViol": 0,
+    "gen": 84,
+    "t_ms": 244.4,
+    "score": 182,
+    "viol": 0,
+    "tables": [
+     [
+      "Mike",
+      "Priya",
+      "Ava",
+      "Leo",
+      "Tessa",
+      "Jordan"
+     ],
+     [
+      "Rick",
+      "Frank",
+      "Gus",
+      "Sam",
+      "Nora",
+      "Lucy"
+     ],
+     [
+      "Ben",
+      "Chloe",
+      "Omar",
+      "Elena",
+      "Theo",
+      "Mia"
+     ],
+     [
+      "Ruth",
+      "Walt",
+      "Dana",
+      "Joan",
+      "Marge",
+      "Hank"
+     ]
+    ]
+   }
+  ]
+ },
+ "exact": {
+  "status": "Optimal",
+  "ms": 7745,
+  "score": 222,
+  "viol": 0,
+  "tables": [
+   [
+    "Ruth",
+    "Walt",
+    "Joan",
+    "Marge",
+    "Hank",
+    "Lucy"
+   ],
+   [
+    "Rick",
+    "Frank",
+    "Gus",
+    "Sam",
+    "Nora",
+    "Omar"
+   ],
+   [
+    "Dana",
+    "Tessa",
+    "Jordan",
+    "Ben",
+    "Chloe",
+    "Elena"
+   ],
+   [
+    "Mike",
+    "Priya",
+    "Ava",
+    "Leo",
+    "Theo",
+    "Mia"
+   ]
+  ]
+ },
+ "seed": 7
+}

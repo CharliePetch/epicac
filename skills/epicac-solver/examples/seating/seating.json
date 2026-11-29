@@ -1,0 +1,440 @@
+{
+ "title": "Thanksgiving seating",
+ "tables": 4,
+ "table_size": 6,
+ "guests": [
+  "Ruth",
+  "Walt",
+  "Rick",
+  "Dana",
+  "Mike",
+  "Priya",
+  "Ava",
+  "Leo",
+  "Joan",
+  "Frank",
+  "Tessa",
+  "Jordan",
+  "Gus",
+  "Marge",
+  "Ben",
+  "Chloe",
+  "Sam",
+  "Nora",
+  "Hank",
+  "Lucy",
+  "Omar",
+  "Elena",
+  "Theo",
+  "Mia"
+ ],
+ "pairs": [
+  [
+   "Walt",
+   "Hank",
+   9,
+   "old army buddies"
+  ],
+  [
+   "Ruth",
+   "Hank",
+   7,
+   "old friends"
+  ],
+  [
+   "Ruth",
+   "Marge",
+   6,
+   "loves the neighbor"
+  ],
+  [
+   "Ruth",
+   "Lucy",
+   5,
+   "Lucy helps with hearing"
+  ],
+  [
+   "Hank",
+   "Lucy",
+   6,
+   "father and daughter"
+  ],
+  [
+   "Walt",
+   "Frank",
+   4,
+   "easygoing"
+  ],
+  [
+   "Ruth",
+   "Joan",
+   6,
+   "gets along"
+  ],
+  [
+   "Rick",
+   "Gus",
+   8,
+   "football and politics"
+  ],
+  [
+   "Rick",
+   "Sam",
+   6,
+   "father and son, football"
+  ],
+  [
+   "Rick",
+   "Ben",
+   -4,
+   "barely speak"
+  ],
+  [
+   "Rick",
+   "Joan",
+   -3,
+   "argue"
+  ],
+  [
+   "Rick",
+   "Tessa",
+   -8,
+   "nasty politics history"
+  ],
+  [
+   "Rick",
+   "Elena",
+   -6,
+   "can't stand her"
+  ],
+  [
+   "Rick",
+   "Mike",
+   -2,
+   "mild friction"
+  ],
+  [
+   "Rick",
+   "Theo",
+   -5,
+   "lectures him"
+  ],
+  [
+   "Rick",
+   "Mia",
+   -3,
+   "lectures her"
+  ],
+  [
+   "Rick",
+   "Frank",
+   3,
+   "tolerates him"
+  ],
+  [
+   "Dana",
+   "Ben",
+   8,
+   "mother and son"
+  ],
+  [
+   "Dana",
+   "Chloe",
+   5,
+   "likes her"
+  ],
+  [
+   "Dana",
+   "Joan",
+   7,
+   "sisters"
+  ],
+  [
+   "Dana",
+   "Marge",
+   3,
+   "friendly"
+  ],
+  [
+   "Dana",
+   "Priya",
+   4,
+   "friendly"
+  ],
+  [
+   "Dana",
+   "Sam",
+   -6,
+   "Rick's side"
+  ],
+  [
+   "Mike",
+   "Priya",
+   9,
+   "married"
+  ],
+  [
+   "Mike",
+   "Ava",
+   8,
+   "father and daughter"
+  ],
+  [
+   "Mike",
+   "Leo",
+   8,
+   "father and son"
+  ],
+  [
+   "Priya",
+   "Ava",
+   9,
+   "mother and daughter"
+  ],
+  [
+   "Priya",
+   "Leo",
+   9,
+   "mother and son"
+  ],
+  [
+   "Ava",
+   "Leo",
+   9,
+   "siblings"
+  ],
+  [
+   "Mike",
+   "Omar",
+   8,
+   "coworkers, Omar knows nobody"
+  ],
+  [
+   "Priya",
+   "Omar",
+   4,
+   "welcoming"
+  ],
+  [
+   "Omar",
+   "Ben",
+   5,
+   "both into games"
+  ],
+  [
+   "Omar",
+   "Sam",
+   3,
+   "football small talk"
+  ],
+  [
+   "Joan",
+   "Frank",
+   9,
+   "married"
+  ],
+  [
+   "Joan",
+   "Marge",
+   7,
+   "happily gossip"
+  ],
+  [
+   "Joan",
+   "Tessa",
+   4,
+   "teacher, likes her"
+  ],
+  [
+   "Frank",
+   "Gus",
+   5,
+   "sports talk"
+  ],
+  [
+   "Frank",
+   "Hank",
+   5,
+   "fishing stories"
+  ],
+  [
+   "Frank",
+   "Sam",
+   3,
+   "sports talk"
+  ],
+  [
+   "Tessa",
+   "Jordan",
+   9,
+   "couple"
+  ],
+  [
+   "Tessa",
+   "Elena",
+   9,
+   "inseparable roommates"
+  ],
+  [
+   "Jordan",
+   "Elena",
+   5,
+   "friendly"
+  ],
+  [
+   "Jordan",
+   "Ben",
+   4,
+   "games"
+  ],
+  [
+   "Tessa",
+   "Chloe",
+   5,
+   "get along"
+  ],
+  [
+   "Elena",
+   "Chloe",
+   4,
+   "get along"
+  ],
+  [
+   "Tessa",
+   "Priya",
+   4,
+   "get along"
+  ],
+  [
+   "Jordan",
+   "Rick",
+   -3,
+   "intimidated"
+  ],
+  [
+   "Jordan",
+   "Gus",
+   -4,
+   "shy next to loud"
+  ],
+  [
+   "Gus",
+   "Sam",
+   8,
+   "football"
+  ],
+  [
+   "Gus",
+   "Nora",
+   -2,
+   "too loud for her"
+  ],
+  [
+   "Gus",
+   "Walt",
+   5,
+   "respects him"
+  ],
+  [
+   "Gus",
+   "Marge",
+   -5,
+   "annoys her"
+  ],
+  [
+   "Sam",
+   "Nora",
+   9,
+   "married"
+  ],
+  [
+   "Nora",
+   "Chloe",
+   7,
+   "close"
+  ],
+  [
+   "Nora",
+   "Priya",
+   6,
+   "swap kid stories"
+  ],
+  [
+   "Nora",
+   "Ruth",
+   4,
+   "sweet with her"
+  ],
+  [
+   "Nora",
+   "Joan",
+   5,
+   "calm company"
+  ],
+  [
+   "Ben",
+   "Chloe",
+   9,
+   "couple"
+  ],
+  [
+   "Ben",
+   "Theo",
+   6,
+   "games"
+  ],
+  [
+   "Theo",
+   "Mia",
+   8,
+   "inseparable"
+  ],
+  [
+   "Theo",
+   "Ava",
+   3,
+   "cousins"
+  ],
+  [
+   "Theo",
+   "Leo",
+   3,
+   "cousins"
+  ],
+  [
+   "Mia",
+   "Ava",
+   5,
+   "cousins"
+  ],
+  [
+   "Mia",
+   "Leo",
+   4,
+   "cousins"
+  ],
+  [
+   "Mia",
+   "Tessa",
+   5,
+   "idolizes her"
+  ]
+ ],
+ "must_apart": [
+  [
+   "Rick",
+   "Dana"
+  ]
+ ],
+ "must_together": [
+  [
+   "Ruth",
+   "Walt"
+  ]
+ ],
+ "generated_by": "LLM (Claude) from brief.md; scores -10..10, unlisted pairs are 0",
+ "ga": {
+  "popSize": 400,
+  "maxGens": 3000
+ }
+}

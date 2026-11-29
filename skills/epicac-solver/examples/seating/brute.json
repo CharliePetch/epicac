@@ -1,0 +1,67 @@
+{
+ "partitions": 96197645544,
+ "ms": 911745,
+ "threads": 4,
+ "best": 222,
+ "ties": 1,
+ "tab": [
+  0,
+  0,
+  1,
+  2,
+  3,
+  3,
+  3,
+  3,
+  0,
+  1,
+  2,
+  2,
+  1,
+  0,
+  2,
+  2,
+  1,
+  1,
+  0,
+  0,
+  1,
+  2,
+  3,
+  3
+ ],
+ "tables": [
+  [
+   "Ruth",
+   "Walt",
+   "Joan",
+   "Marge",
+   "Hank",
+   "Lucy"
+  ],
+  [
+   "Rick",
+   "Frank",
+   "Gus",
+   "Sam",
+   "Nora",
+   "Omar"
+  ],
+  [
+   "Dana",
+   "Tessa",
+   "Jordan",
+   "Ben",
+   "Chloe",
+   "Elena"
+  ],
+  [
+   "Mike",
+   "Priya",
+   "Ava",
+   "Leo",
+   "Theo",
+   "Mia"
+  ]
+ ]
+}

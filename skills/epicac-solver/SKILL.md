@@ -41,3 +41,14 @@ node build_report.mjs example-thanksgiving-32.json result.json brute.json ../rep
 `brute.c` has the dish costs and scores baked in (regenerate it for a different menu). `report.html` is self-contained: cost-vs-score scatter, a step-through of every GA improvement, the menu table, and a log-scale timing chart. On the i5-4570 homelab box: GA 109 ms for 600 generations (best 114.6 at 106 ms), HiGHS 73 ms proves 115.4, brute force 7.2 s (115.4, unique).
 
 Pitfall: the GA is not guaranteed optimal. At 32 dishes it ended 0.7% under the exact answer, so always show HiGHS or brute force as ground truth.
+
+## Second example: seating (LLM -> model -> solvers)
+`examples/seating/` has `brief.md` (plain-English host notes), `seating.json` (what an LLM extracts from it: guests, scored pairs with reasons, `must_apart`, `must_together`), and the outputs. The LLM only translates text into the model; the engines decide.
+
+```bash
+cd skills/epicac-solver/examples/seating
+node ../../scripts/seating_solve.mjs seating.json --out result.json   # random + greedy baselines, EPICAC GA, HiGHS exact
+python3 ../../scripts/seating_brute.py seating.json brute.json         # C/OpenMP exhaustive check (~15 min on 4 cores for 24 guests)
+node ../../scripts/seating_report.mjs seating.json result.json brute.json brief.md report.html
+```
+Notes: `brute.json` best includes a +10000 bonus per satisfied must-together pair; subtract it. GA decision variable is each guest's table number (0..T-1) with capacity outputs as constraints. On this instance the GA stalls at 182 versus the proven 222 (HiGHS 7.7 s, brute force 96.2 billion seatings in 15.2 min), so always report the exact solver as truth.
